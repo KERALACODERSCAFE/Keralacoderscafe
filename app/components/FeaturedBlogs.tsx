@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { getStaticBlogs } from "@/lib/static-blogs";
 
 async function getFeaturedBlogs() {
+  const staticBlogs = getStaticBlogs();
   try {
     const res = await fetch("https://api.interviewkit.online/api/blogs/", {
       next: { revalidate: 86400 } // Cache for 24 hours
@@ -17,16 +19,18 @@ async function getFeaturedBlogs() {
       return pubDate >= new Date("2026-07-01");
     });
 
+    const combined = [...staticBlogs, ...activeBlogs];
+
     // Sort descending by date
-    activeBlogs.sort((a: any, b: any) => {
+    combined.sort((a: any, b: any) => {
       return new Date(b.published_at).getTime() - new Date(a.published_at).getTime();
     });
 
     // Return first 3
-    return activeBlogs.slice(0, 3);
+    return combined.slice(0, 3);
   } catch (error) {
     console.error("Error loading featured blog data:", error);
-    return [];
+    return staticBlogs.slice(0, 3);
   }
 }
 

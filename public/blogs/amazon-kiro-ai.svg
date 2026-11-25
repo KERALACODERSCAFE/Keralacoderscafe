@@ -1,0 +1,178 @@
+
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060911" />
+      <stop offset="55%" stop-color="#090E1B" />
+      <stop offset="100%" stop-color="#0D1527" />
+    </linearGradient>
+
+    <linearGradient id="glowTeal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5C9" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#00B9A5" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="glowPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(15, 23, 42, 0.88)" />
+      <stop offset="100%" stop-color="rgba(11, 15, 25, 0.96)" />
+    </linearGradient>
+
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E5C9" />
+      <stop offset="100%" stop-color="#A855F7" />
+    </linearGradient>
+
+    <filter id="blurGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="70" />
+    </filter>
+
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1" />
+      <circle cx="36" cy="36" r="1" fill="rgba(255,255,255,0.06)" />
+    </pattern>
+  </defs>
+
+  <!-- Deep Canvas Background -->
+  <rect width="1200" height="630" fill="url(#bgGrad)" />
+  <rect width="1200" height="630" fill="url(#grid)" />
+
+  <!-- Ambient Glow Blobs positioned on the Right half -->
+  <circle cx="920" cy="240" r="240" fill="url(#glowTeal)" filter="url(#blurGlow)" />
+  <circle cx="1060" cy="450" r="280" fill="url(#glowPurple)" filter="url(#blurGlow)" />
+
+  <!-- Clean dark fade on the Left for crystal clear card typography -->
+  <rect x="0" y="0" width="680" height="630" fill="#060911" opacity="0.65" />
+
+  <!-- RIGHT SIDE: Developer IDE / Agent Card (Floating at x=610, y=70, w=520, h=490) -->
+  <g transform="translate(610, 70)">
+    <!-- Card Border Glow -->
+    <rect x="-3" y="-3" width="526" height="496" rx="22" fill="none" stroke="url(#accentGrad)" stroke-width="1.5" opacity="0.45" />
+    
+    <!-- Card Base -->
+    <rect x="0" y="0" width="520" height="490" rx="20" fill="url(#cardBg)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+
+    <!-- Window Header -->
+    <rect x="0" y="0" width="520" height="52" rx="20" fill="rgba(255,255,255,0.04)" />
+    <line x1="0" y1="52" x2="520" y2="52" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+
+    <!-- Window Dots -->
+    <circle cx="26" cy="26" r="6" fill="#EF4444" opacity="0.8" />
+    <circle cx="44" cy="26" r="6" fill="#F59E0B" opacity="0.8" />
+    <circle cx="62" cy="26" r="6" fill="#10B981" opacity="0.8" />
+
+    <!-- Kiro Wordmark or Text Logo in Header -->
+    <image href="data:image/png;base64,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" x="86" y="14" width="76" height="24" preserveAspectRatio="xMidYMid meet" />
+
+    <!-- Agent Badge -->
+    <g transform="translate(360, 15)">
+      <rect width="136" height="24" rx="12" fill="rgba(0, 229, 201, 0.12)" stroke="rgba(0, 229, 201, 0.35)" stroke-width="1" />
+      <circle cx="14" cy="12" r="3.5" fill="#00E5C9" />
+      <text x="24" y="16" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" font-weight="bold" fill="#00E5C9" letter-spacing="1">STUDENT TIER</text>
+    </g>
+
+    <!-- Spec-Driven Tabs -->
+    <g transform="translate(24, 75)">
+      <rect x="0" y="0" width="138" height="32" rx="8" fill="rgba(0, 229, 201, 0.15)" stroke="rgba(0, 229, 201, 0.3)" stroke-width="1" />
+      <text x="16" y="20" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="bold" fill="#00E5C9">requirements.md</text>
+
+      <rect x="148" y="0" width="100" height="32" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+      <text x="164" y="20" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="500" fill="#94A3B8">design.md</text>
+
+      <rect x="258" y="0" width="92" height="32" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+      <text x="274" y="20" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="500" fill="#94A3B8">tasks.md</text>
+    </g>
+
+    <!-- Code / Workflow Terminal Box -->
+    <g transform="translate(24, 125)">
+      <rect width="472" height="200" rx="12" fill="#060911" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+
+      <g font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="500">
+        <!-- Line 1 -->
+        <text x="20" y="32" fill="#64748B">1</text>
+        <text x="48" y="32" fill="#64748B">// AWS Kiro Agentic Workspace</text>
+
+        <!-- Line 2 -->
+        <text x="20" y="60" fill="#64748B">2</text>
+        <text x="48" y="60">
+          <tspan fill="#F43F5E">const</tspan>
+          <tspan fill="#F8FAFC"> student = </tspan>
+          <tspan fill="#F43F5E">await</tspan>
+          <tspan fill="#38BDF8"> kiro</tspan>
+          <tspan fill="#F8FAFC">.</tspan>
+          <tspan fill="#FBBF24">verify</tspan>
+          <tspan fill="#94A3B8">(</tspan>
+          <tspan fill="#34D399">"SheerID"</tspan>
+          <tspan fill="#94A3B8">)</tspan>
+          <tspan fill="#F8FAFC">;</tspan>
+        </text>
+
+        <!-- Line 3 -->
+        <text x="20" y="88" fill="#64748B">3</text>
+        <text x="48" y="88">
+          <tspan fill="#F43F5E">await</tspan>
+          <tspan fill="#38BDF8"> student</tspan>
+          <tspan fill="#F8FAFC">.</tspan>
+          <tspan fill="#FBBF24">activatePlan</tspan>
+          <tspan fill="#94A3B8">({</tspan>
+        </text>
+
+        <!-- Line 4 -->
+        <text x="20" y="116" fill="#64748B">4</text>
+        <text x="68" y="116">
+          <tspan fill="#94A3B8">duration:</tspan>
+          <tspan fill="#00E5C9" font-weight="bold"> "12_MONTHS_FREE"</tspan>
+          <tspan fill="#94A3B8">,</tspan>
+        </text>
+
+        <!-- Line 5 -->
+        <text x="20" y="144" fill="#64748B">5</text>
+        <text x="68" y="144">
+          <tspan fill="#94A3B8">credits:</tspan>
+          <tspan fill="#F59E0B" font-weight="bold"> 1000</tspan>
+          <tspan fill="#94A3B8"> / month,</tspan>
+        </text>
+
+        <!-- Line 6 -->
+        <text x="20" y="172" fill="#64748B">6</text>
+        <text x="48" y="172">
+          <tspan fill="#94A3B8">});</tspan>
+          <tspan fill="#34D399"> // Status: Verified ✓</tspan>
+        </text>
+      </g>
+    </g>
+
+    <!-- Two Metric Cards at Bottom -->
+    <g transform="translate(24, 345)">
+      <!-- Metric 1 -->
+      <g>
+        <rect width="226" height="64" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+        <circle cx="28" cy="32" r="14" fill="rgba(0, 229, 201, 0.12)" />
+        <text x="23" y="37" font-family="ui-monospace, monospace" font-size="14" font-weight="bold" fill="#00E5C9">⚡</text>
+        <text x="52" y="26" font-family="-apple-system, sans-serif" font-size="10" font-weight="bold" fill="#94A3B8" letter-spacing="0.5">MONTHLY CREDITS</text>
+        <text x="52" y="48" font-family="-apple-system, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">1,000 / Month</text>
+      </g>
+
+      <!-- Metric 2 -->
+      <g transform="translate(246, 0)">
+        <rect width="226" height="64" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+        <circle cx="28" cy="32" r="14" fill="rgba(168, 85, 247, 0.15)" />
+        <text x="23" y="37" font-family="ui-monospace, monospace" font-size="13" font-weight="bold" fill="#C084FC">★</text>
+        <text x="52" y="26" font-family="-apple-system, sans-serif" font-size="10" font-weight="bold" fill="#94A3B8" letter-spacing="0.5">STUDENT ACCESS</text>
+        <text x="52" y="48" font-family="-apple-system, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">12 Months Free</text>
+      </g>
+    </g>
+
+    <!-- Bottom Status Bar -->
+    <g transform="translate(24, 430)">
+      <circle cx="8" cy="12" r="4" fill="#10B981" />
+      <text x="20" y="16" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B">
+        SheerID Verification • Free for eligible university students
+      </text>
+    </g>
+  </g>
+</svg>

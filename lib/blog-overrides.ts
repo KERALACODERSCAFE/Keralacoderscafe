@@ -3,6 +3,7 @@
  * This allows hardcoding author names for specific posts without changing the backend.
  */
 export const BLOG_AUTHOR_OVERRIDES: Record<string, string> = {
+  "amazon-kiro": "Kerala Coders Cafe",
   "kimi-k3": "Moonshot AI Team",
   "trip-planner": "Aswin Pradeep C",
   "how-we-took-a-cpu-heavy-api": "Aswin Pradeep C",

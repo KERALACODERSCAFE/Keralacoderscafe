@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import BlogDetailClient from "./BlogDetailClient";
-
-
+import { getStaticBlogBySlug, getStaticBlogs } from "@/lib/static-blogs";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
 async function getBlogDetails(slug: string) {
+  // Check static blogs first
+  const staticBlog = getStaticBlogBySlug(slug);
+  if (staticBlog) {
+    return staticBlog;
+  }
+
   try {
     const res = await fetch(`https://api.interviewkit.online/api/blogs/${slug}/`, {
       next: { revalidate: 86400 } // cache for 24 hours
@@ -49,21 +54,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export async function generateStaticParams() {
+  const staticSlugs = getStaticBlogs().map((b) => ({ slug: b.slug }));
   try {
     const res = await fetch("https://api.interviewkit.online/api/blogs/", {
       next: { revalidate: 86400 }
     });
-    if (!res.ok) return [];
+    if (!res.ok) return staticSlugs;
     const data = await res.json();
     const allBlogs = Array.isArray(data) ? data : (data.value || []);
-    return allBlogs
+    const apiSlugs = allBlogs
       .filter((blog: any) => blog.slug && blog.published_at && new Date(blog.published_at) >= new Date("2026-07-01"))
       .map((blog: any) => ({
         slug: blog.slug,
       }));
+    return [...staticSlugs, ...apiSlugs];
   } catch (error) {
     console.error("Error generating static params for blogs:", error);
-    return [];
+    return staticSlugs;
   }
 }
 
@@ -79,14 +86,22 @@ export default async function BlogDetailPage({ params }: PageProps) {
     if (res.ok) {
       const data = await res.json();
       const allBlogs = Array.isArray(data) ? data : (data.value || []);
-      similarBlogs = allBlogs
-        .filter((b: any) => b.slug !== slug)
-        .slice(0, 3)
-        .map((b: any) => ({
+      const staticList = getStaticBlogs().map((b) => ({
+        title: b.title,
+        slug: b.slug,
+        category: b.category?.name || "Technology",
+      }));
+      const combined = [
+        ...staticList,
+        ...allBlogs.map((b: any) => ({
           title: b.title,
           slug: b.slug,
-          category: b.category?.name || "Community News"
-        }));
+          category: b.category?.name || "Community News",
+        }))
+      ];
+      similarBlogs = combined
+        .filter((b: any) => b.slug !== slug)
+        .slice(0, 3);
     }
   } catch (error) {
     console.error("Failed to fetch similar blogs", error);
