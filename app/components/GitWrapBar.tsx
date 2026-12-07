@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Github, Sparkles, Loader2, ArrowUpRight } from "lucide-react";
+import { Github, Sparkles, Loader2 } from "lucide-react";
 
 interface GitWrapData {
   user: {
@@ -25,6 +25,21 @@ interface GitWrapData {
     developerVibe: string;
   };
 }
+
+const FRAME_COLORS = [
+  "border-[#22c55e]", // Green
+  "border-[#334155]", // Dark Slate
+  "border-[#f472b6]", // Pink
+  "border-[#c4b5fd]", // Lavender
+  "border-[#FFE66D]", // Gold
+];
+
+const CARD_TILTS = [
+  "-rotate-3",
+  "rotate-3",
+  "-rotate-2",
+  "rotate-2",
+];
 
 export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
   const [username, setUsername] = useState("");
@@ -94,7 +109,7 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
   };
 
   // Repeat list enough times per marquee half so the loop is always seamless across full screen width
-  const repeatCount = wrapList.length > 0 ? Math.max(1, Math.ceil(6 / wrapList.length)) : 0;
+  const repeatCount = wrapList.length > 0 ? Math.max(1, Math.ceil(8 / wrapList.length)) : 0;
   const marqueeCards =
     wrapList.length > 0
       ? Array.from({ length: repeatCount }, () => wrapList).flat()
@@ -110,14 +125,14 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
         .gitwrap-track {
           display: flex;
           width: max-content;
-          animation: gitwrapMarquee 26s linear infinite;
+          animation: gitwrapMarquee 28s linear infinite;
         }
         .gitwrap-track:hover {
           animation-play-state: paused;
         }
       `}</style>
 
-      {/* GitWrap Input Bar (aligned with hero content) */}
+      {/* GitWrap Input Bar */}
       <div className="mx-auto max-w-[1280px]">
         <div
           className={`flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-3 p-3 sm:px-5 sm:py-3 transition-colors duration-300 ${
@@ -169,45 +184,46 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
         )}
       </div>
 
-      {/* Full-Width Edge-to-Edge Marquee (Loops All Stored Users from Redis) */}
+      {/* Full-Width Edge-to-Edge Squircle Marquee */}
       {marqueeCards.length > 0 && (
-        <div
-          className={`mt-4 w-screen relative left-1/2 -translate-x-1/2 overflow-hidden border-y-3 py-4 ${
-            isHeroDark
-              ? "border-white/25 bg-[#060913]"
-              : "border-black bg-[#0B0F19]"
-          }`}
-        >
-          <div className="gitwrap-track gap-5">
+        <div className="mt-6 w-screen relative left-1/2 -translate-x-1/2 overflow-hidden py-5">
+          <div className="gitwrap-track gap-6 sm:gap-8 items-center">
             {[0, 1].map((dupIndex) => (
-              <div key={dupIndex} className="flex items-stretch gap-5 shrink-0 pr-5">
-                {marqueeCards.map((item, cardIdx) => (
-                  <a
-                    key={`${dupIndex}-${item.user.login}-${cardIdx}`}
-                    href={item.user.html_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4 border-3 border-black bg-kcc-gold text-black px-5 py-3 shadow-[4px_4px_0px_0px_rgba(255,255,255,0.25)] min-w-[300px] hover:-translate-y-0.5 transition-transform no-underline"
-                  >
-                    <img
-                      src={item.user.avatar_url}
-                      alt={item.user.login}
-                      className="w-14 h-14 rounded-none border-3 border-black object-cover shrink-0 bg-white"
-                    />
-                    <div className="min-w-0">
-                      <div className="text-[0.6rem] font-black uppercase tracking-widest opacity-75">
-                        2026 GitWrap
+              <div key={dupIndex} className="flex items-center gap-6 sm:gap-8 shrink-0 pr-6 sm:pr-8">
+                {marqueeCards.map((item, cardIdx) => {
+                  const borderColor = FRAME_COLORS[cardIdx % FRAME_COLORS.length];
+                  const tiltClass = CARD_TILTS[cardIdx % CARD_TILTS.length];
+
+                  return (
+                    <a
+                      key={`${dupIndex}-${item.user.login}-${cardIdx}`}
+                      href={item.user.html_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`${item.user.name} (@${item.user.login}) — ${item.stats.developerVibe}`}
+                      className={`group flex flex-col items-center shrink-0 no-underline transition-transform duration-300 hover:rotate-0 hover:scale-105 ${tiltClass}`}
+                    >
+                      {/* Squircle Avatar Frame */}
+                      <div
+                        className={`w-24 h-24 sm:w-28 sm:h-28 rounded-[28px] border-[6px] ${borderColor} bg-[#18181b] overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.45)]`}
+                      >
+                        <img
+                          src={item.user.avatar_url}
+                          alt={item.user.login}
+                          className="w-full h-full object-cover"
+                        />
                       </div>
-                      <div className="text-base font-black uppercase truncate flex items-center gap-1">
-                        @{item.user.login}
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+
+                      {/* Pill Badge Underneath */}
+                      <div className="-mt-3 relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[#12151a] border border-white/15 px-3.5 py-1 text-[11px] sm:text-xs font-bold text-white shadow-[0_6px_16px_rgba(0,0,0,0.5)] whitespace-nowrap">
+                        <span className="text-white/90 text-[11px]">✦</span>
+                        <span>2026</span>
+                        <span className="text-white/40">·</span>
+                        <span className="text-white/95">@{item.user.login}</span>
                       </div>
-                      <div className="text-xs font-extrabold mt-0.5">
-                        {item.stats.developerVibe}
-                      </div>
-                    </div>
-                  </a>
-                ))}
+                    </a>
+                  );
+                })}
               </div>
             ))}
           </div>
