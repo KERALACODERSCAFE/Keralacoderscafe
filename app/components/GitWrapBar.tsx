@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Github, Sparkles, Loader2 } from "lucide-react";
+import GitWrapPosterModal, { GitWrapPosterData } from "./GitWrapPosterModal";
 
 interface GitWrapData {
   user: {
@@ -45,7 +46,8 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [wrapList, setWrapList] = useState<GitWrapData[]>([]);
+  const [wrapList, setWrapList] = useState<GitWrapPosterData[]>([]);
+  const [activePoster, setActivePoster] = useState<GitWrapPosterData | null>(null);
 
   // Load all wrapped users from Redis on mount
   useEffect(() => {
@@ -71,6 +73,7 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
     );
     if (existing) {
       setError(`@${existing.user.login} is already in the GitWrap loop!`);
+      setActivePoster(existing);
       return;
     }
 
@@ -78,10 +81,13 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
     setError(null);
     try {
       const res = await fetch(`/api/gitwrap?username=${encodeURIComponent(clean)}`);
-      const data: { entry?: GitWrapData; entries?: GitWrapData[]; error?: string } =
+      const data: { entry?: GitWrapPosterData; entries?: GitWrapPosterData[]; error?: string } =
         await res.json();
 
       if (!res.ok) {
+        if (res.status === 409 && data.entry) {
+          setActivePoster(data.entry);
+        }
         throw new Error(data.error || "Could not fetch GitHub profile");
       }
 
@@ -94,6 +100,9 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
           );
           return [data.entry!, ...filtered];
         });
+      }
+      if (data.entry) {
+        setActivePoster(data.entry);
       }
       setUsername("");
     } catch (err: any) {
@@ -186,26 +195,25 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
 
       {/* Full-Width Edge-to-Edge Squircle Marquee */}
       {marqueeCards.length > 0 && (
-        <div className="mt-6 w-screen relative left-1/2 -translate-x-1/2 overflow-hidden py-5">
-          <div className="gitwrap-track gap-6 sm:gap-8 items-center">
+        <div className="mt-5 w-screen relative left-1/2 -translate-x-1/2 overflow-hidden py-4">
+          <div className="gitwrap-track gap-3 sm:gap-5 items-center">
             {[0, 1].map((dupIndex) => (
-              <div key={dupIndex} className="flex items-center gap-6 sm:gap-8 shrink-0 pr-6 sm:pr-8">
+              <div key={dupIndex} className="flex items-center gap-3 sm:gap-5 shrink-0 pr-3 sm:pr-5">
                 {marqueeCards.map((item, cardIdx) => {
                   const borderColor = FRAME_COLORS[cardIdx % FRAME_COLORS.length];
                   const tiltClass = CARD_TILTS[cardIdx % CARD_TILTS.length];
 
                   return (
-                    <a
+                    <button
                       key={`${dupIndex}-${item.user.login}-${cardIdx}`}
-                      href={item.user.html_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={`${item.user.name} (@${item.user.login}) — ${item.stats.developerVibe}`}
-                      className={`group flex flex-col items-center shrink-0 no-underline transition-transform duration-300 hover:rotate-0 hover:scale-105 ${tiltClass}`}
+                      type="button"
+                      onClick={() => setActivePoster(item)}
+                      title={`View ${item.user.name}'s KCC GitWrap Poster`}
+                      className={`group flex flex-col items-center shrink-0 cursor-pointer bg-transparent border-0 p-0 transition-transform duration-300 hover:rotate-0 hover:scale-105 ${tiltClass}`}
                     >
                       {/* Squircle Avatar Frame */}
                       <div
-                        className={`w-24 h-24 sm:w-28 sm:h-28 rounded-[28px] border-[6px] ${borderColor} bg-[#18181b] overflow-hidden shadow-[0_12px_28px_rgba(0,0,0,0.45)]`}
+                        className={`w-[104px] h-[104px] sm:w-28 sm:h-28 rounded-[24px] sm:rounded-[28px] border-[5px] sm:border-[6px] ${borderColor} bg-[#18181b] overflow-hidden shadow-[0_10px_24px_rgba(0,0,0,0.45)]`}
                       >
                         <img
                           src={item.user.avatar_url}
@@ -215,19 +223,26 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
                       </div>
 
                       {/* Pill Badge Underneath */}
-                      <div className="-mt-3 relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[#12151a] border border-white/15 px-3.5 py-1 text-[11px] sm:text-xs font-bold text-white shadow-[0_6px_16px_rgba(0,0,0,0.5)] whitespace-nowrap">
-                        <span className="text-white/90 text-[11px]">✦</span>
-                        <span>2026</span>
-                        <span className="text-white/40">·</span>
-                        <span className="text-white/95">@{item.user.login}</span>
+                      <div className="-mt-3 relative z-10 inline-flex items-center gap-1 rounded-full bg-[#12151a] border border-white/15 px-2.5 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-bold text-white shadow-[0_6px_16px_rgba(0,0,0,0.5)] whitespace-nowrap max-w-[126px] sm:max-w-none truncate">
+                        <span className="text-white/90 text-[10px] sm:text-[11px] shrink-0">✦</span>
+                        <span className="shrink-0">2026</span>
+                        <span className="text-white/40 shrink-0">·</span>
+                        <span className="text-white/95 truncate">@{item.user.login}</span>
                       </div>
-                    </a>
+                    </button>
                   );
                 })}
               </div>
             ))}
           </div>
         </div>
+      )}
+      {/* Kerala Coders Cafe GitWrap Poster Modal */}
+      {activePoster && (
+        <GitWrapPosterModal
+          data={activePoster}
+          onClose={() => setActivePoster(null)}
+        />
       )}
     </div>
   );
