@@ -29,6 +29,10 @@
   color: #ffffff;
 }
 
+.hero-dark body {
+  background-color: #090d16;
+}
+
 
 
 @theme {

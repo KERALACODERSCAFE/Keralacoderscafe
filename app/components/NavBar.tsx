@@ -125,7 +125,26 @@ export default function NavBar() {
     }, 1200);
   };
 
-  const isDarkNav = pathname?.startsWith("/blog") || pathname?.startsWith("/teams") || pathname?.startsWith("/events");
+  const [isHeroDark, setIsHeroDark] = useState(false);
+
+  useEffect(() => {
+    const checkHeroDark = () => {
+      setIsHeroDark(document.documentElement.classList.contains("hero-dark"));
+    };
+    checkHeroDark();
+    const observer = new MutationObserver(checkHeroDark);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const isDarkNav =
+    isHeroDark ||
+    pathname?.startsWith("/blog") ||
+    pathname?.startsWith("/teams") ||
+    pathname?.startsWith("/events");
 
   return (
     <div

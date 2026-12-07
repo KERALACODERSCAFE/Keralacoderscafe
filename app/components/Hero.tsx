@@ -6,7 +6,9 @@ import ColourfulText from "./ColourfulText";
 import { heroMalayalam } from "../../lib/fonts";
 
 import ScrambleText from "./ScrambleText";
-import CodeCurtain from "./CodeCurtain";
+import AnimatedStarBg from "./AnimatedStarBg";
+import HeroPullRope from "./HeroPullRope";
+import HeroSnow from "./HeroSnow";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Script from "next/script";
 
@@ -30,7 +32,15 @@ const defaultRotations = ["sm:rotate-[-2deg]", "sm:rotate-[1deg]", "sm:rotate-[-
 export default function Hero() {
   const [topContributors, setTopContributors] = useState(fallbackContributors);
   const [isBulbOn, setIsBulbOn] = useState(false);
+  const [isHeroDark, setIsHeroDark] = useState(false);
   const [isMobile, setIsMobile] = useState(true);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("hero-dark", isHeroDark);
+    return () => {
+      document.documentElement.classList.remove("hero-dark");
+    };
+  }, [isHeroDark]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -148,41 +158,62 @@ export default function Hero() {
           display: none !important;
         }
       `}</style>
-      <header className="relative overflow-clip px-6 pb-28 pt-12 md:px-12 lg:pb-36 lg:pt-20 bg-white border-b-4 border-black">
+      <header
+        className={`relative overflow-clip px-6 pb-28 pt-12 md:px-12 lg:pb-36 lg:pt-20 border-b-4 transition-colors duration-500 ${
+          isHeroDark
+            ? "bg-[#090d16] text-white border-white/20"
+            : "bg-white text-black border-black"
+        }`}
+      >
+      {/* Interactive Pull Rope for Hero Dark Mode */}
+      <HeroPullRope
+        isDark={isHeroDark}
+        onToggle={() => setIsHeroDark((prev) => !prev)}
+      />
+
+      {/* Snowfall (Active in Hero Dark Mode) */}
+      <HeroSnow isActive={isHeroDark} />
+
       {/* Geometric Background Elements */}
-      <div className="absolute top-20 left-10 h-32 w-32 border-4 border-black bg-kcc-gold -z-10 rotate-12 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hidden lg:block" />
-      <div className="absolute bottom-20 right-20 h-40 w-40 border-4 border-black bg-kcc-green -z-10 -rotate-6 shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] hidden lg:block" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-full w-full bg-[radial-gradient(#000_1.5px,transparent_1.5px)] [background-size:32px_32px] opacity-10 -z-10" />
+      <div className={`absolute top-20 left-10 h-32 w-32 border-4 bg-kcc-gold -z-10 rotate-12 hidden lg:block transition-colors duration-500 ${isHeroDark ? "border-white/30 shadow-[8px_8px_0px_0px_rgba(255,255,255,0.18)]" : "border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"}`} />
+      <div className={`absolute bottom-20 right-20 h-40 w-40 border-4 bg-kcc-green -z-10 -rotate-6 hidden lg:block transition-colors duration-500 ${isHeroDark ? "border-white/30 shadow-[10px_10px_0px_0px_rgba(255,255,255,0.18)]" : "border-black shadow-[10px_10px_0px_0px_rgba(0,0,0,1)]"}`} />
+      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-full w-full [background-size:32px_32px] -z-10 transition-opacity duration-500 ${isHeroDark ? "bg-[radial-gradient(#fff_1.5px,transparent_1.5px)] opacity-15" : "bg-[radial-gradient(#000_1.5px,transparent_1.5px)] opacity-10"}`} />
 
       <div className="mx-auto max-w-[1280px] relative z-10">
         <div className="grid items-start gap-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
           <div className="max-w-[750px]">
             <div className="mt-10 animate-fade-in-up delay-100">
 
-              <div className="inline-block border-2 border-black bg-kcc-green px-4 py-1.5 text-sm font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-6">
+              <div className={`inline-block border-2 border-black bg-kcc-green text-black px-4 py-1.5 text-sm font-black uppercase tracking-widest mb-6 ${isHeroDark ? "shadow-[4px_4px_0px_0px_rgba(255,255,255,0.25)]" : "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"}`}>
                 Built in Kerala • Powered by curiosity
               </div>
 
-              <h1 className="relative z-30 mt-2 max-w-[850px] text-[clamp(3.5rem,10vw,7.5rem)] font-black leading-[0.88] tracking-[-0.05em] text-black uppercase pointer-events-none">
+              <div className="relative">
+                {isHeroDark && (
+                  <AnimatedStarBg className="absolute -top-10 right-0 sm:-top-16 sm:right-6 w-[190px] h-[190px] sm:w-[270px] sm:h-[270px] z-0 opacity-95 animate-in fade-in duration-500" />
+                )}
+                <h1 className={`relative z-30 mt-2 max-w-[850px] text-[clamp(3.5rem,10vw,7.5rem)] font-black leading-[0.88] tracking-[-0.05em] uppercase pointer-events-none transition-colors duration-500 ${isHeroDark ? "text-white" : "text-black"}`}>
                 <ColourfulText
                   text="കേരള"
                   lang="ml"
+                  colors={
+                    isHeroDark
+                      ? ["#FFFFFF", "#FFE66D", "#A5FFD6", "#FF6B6B"]
+                      : undefined
+                  }
                   className={`${heroMalayalam.className} inline-block text-[0.98em] font-extrabold tracking-[-0.045em]`}
                 />{" "}
                 <br className="hidden sm:block" />
                 <span className="relative inline-block pointer-events-auto">
                   <span className="relative z-10">Coders</span>
                 </span>
-                <span className="ml-2 bg-kcc-gold px-4 py-2 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] sm:ml-4 inline-block -rotate-2 transition-transform duration-200 hover:rotate-2 hover:scale-105 cursor-default">
+                <span className={`ml-2 bg-kcc-gold text-black px-4 py-2 border-4 border-black sm:ml-4 inline-block -rotate-2 transition-transform duration-200 hover:rotate-2 hover:scale-105 cursor-default ${isHeroDark ? "shadow-[8px_8px_0px_0px_rgba(255,255,255,0.25)]" : "shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"}`}>
                   Cafe
                 </span>
               </h1>
+              </div>
 
-              <div className="relative mt-16 max-w-[640px] border-4 border-black p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] bg-[#475d50] overflow-hidden rounded-md">
-                {/* Code Curtain background inside description box */}
-                <div className="absolute inset-0 opacity-80 pointer-events-auto z-0 flex items-center justify-center">
-                  <CodeCurtain />
-                </div>
+              <div className={`relative mt-16 max-w-[640px] border-4 p-6 overflow-hidden rounded-md transition-colors duration-500 ${isHeroDark ? "border-white/25 bg-[#111827] shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]" : "border-black bg-[#475d50] shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]"}`}>
                 <p
                   className="relative z-10 text-[1.2rem] font-black leading-relaxed text-white sm:text-[1.35rem]"
                 >
@@ -197,7 +228,11 @@ export default function Hero() {
               {highlights.map((item) => (
                 <div
                   key={item}
-                  className="border-2 border-black bg-white px-4 py-2 text-sm font-black uppercase tracking-tight shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:bg-kcc-paper"
+                  className={`border-2 px-4 py-2 text-sm font-black uppercase tracking-tight transition-all duration-200 hover:-translate-y-1 ${
+                    isHeroDark
+                      ? "border-white/25 bg-[#111827] text-white shadow-[4px_4px_0px_0px_rgba(255,255,255,0.2)] hover:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.3)] hover:bg-[#1e293b]"
+                      : "border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:bg-kcc-paper"
+                  }`}
                 >
                   {item}
                 </div>
@@ -245,19 +280,19 @@ export default function Hero() {
             </div>
 
             <div className="mt-22 flex flex-wrap items-center gap-3 text-[0.85rem] font-bold uppercase animate-fade-in-up delay-400">
-              <div className="inline-flex items-center gap-2 border-2 border-black bg-kcc-green px-3 py-1.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <div className={`inline-flex items-center gap-2 border-2 border-black bg-kcc-green text-black px-3 py-1.5 ${isHeroDark ? "shadow-[3px_3px_0px_0px_rgba(255,255,255,0.2)]" : "shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"}`}>
                 <span className="h-2.5 w-2.5 rounded-full bg-black" />
                 3000+ DEVELOPERS
               </div>
-              <div className="inline-flex items-center gap-2 border-2 border-black bg-kcc-gold px-3 py-1.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <div className={`inline-flex items-center gap-2 border-2 border-black bg-kcc-gold text-black px-3 py-1.5 ${isHeroDark ? "shadow-[3px_3px_0px_0px_rgba(255,255,255,0.2)]" : "shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"}`}>
                 <span className="text-base leading-none">🤖</span>
                 GEN AI
               </div>
-              <div className="inline-flex items-center gap-2 border-2 border-black bg-white px-3 py-1.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <div className={`inline-flex items-center gap-2 border-2 px-3 py-1.5 transition-colors ${isHeroDark ? "border-white/25 bg-[#111827] text-white shadow-[3px_3px_0px_0px_rgba(255,255,255,0.2)]" : "border-black bg-white text-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"}`}>
                 <span className="text-base leading-none">💼</span>
                 CAREERS
               </div>
-              <div className="inline-flex items-center gap-2 border-2 border-black bg-white px-3 py-1.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+              <div className={`inline-flex items-center gap-2 border-2 px-3 py-1.5 transition-colors ${isHeroDark ? "border-white/25 bg-[#111827] text-white shadow-[3px_3px_0px_0px_rgba(255,255,255,0.2)]" : "border-black bg-white text-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"}`}>
                 <ArrowUpRight className="h-4 w-4 stroke-[3]" />
                 OPEN CONTRIBUTION
               </div>
@@ -284,7 +319,7 @@ export default function Hero() {
             >
               {/* Header label */}
               <div className="flex items-center justify-between mb-4 sm:mb-6">
-                <div className="border-2 border-black bg-white px-2 sm:px-3 py-1 text-[0.55rem] sm:text-[0.6rem] font-black uppercase tracking-[0.3em] shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                <div className="border-2 border-black bg-white text-black px-2 sm:px-3 py-1 text-[0.55rem] sm:text-[0.6rem] font-black uppercase tracking-[0.3em] shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                   Top Contributors
                 </div>
                 <div className="text-[0.5rem] sm:text-[0.55rem] font-bold uppercase tracking-[0.2em] text-black/30">
