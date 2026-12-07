@@ -9,6 +9,7 @@ import ScrambleText from "./ScrambleText";
 import AnimatedStarBg from "./AnimatedStarBg";
 import HeroPullRope from "./HeroPullRope";
 import HeroSnow from "./HeroSnow";
+import GitWrapBar from "./GitWrapBar";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Script from "next/script";
 
@@ -178,6 +179,8 @@ export default function Hero() {
       <div className={`absolute top-20 left-10 h-32 w-32 border-4 bg-kcc-gold -z-10 rotate-12 hidden lg:block transition-colors duration-500 ${isHeroDark ? "border-white/30 shadow-[8px_8px_0px_0px_rgba(255,255,255,0.18)]" : "border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"}`} />
       <div className={`absolute bottom-20 right-20 h-40 w-40 border-4 bg-kcc-green -z-10 -rotate-6 hidden lg:block transition-colors duration-500 ${isHeroDark ? "border-white/30 shadow-[10px_10px_0px_0px_rgba(255,255,255,0.18)]" : "border-black shadow-[10px_10px_0px_0px_rgba(0,0,0,1)]"}`} />
       <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-full w-full [background-size:32px_32px] -z-10 transition-opacity duration-500 ${isHeroDark ? "bg-[radial-gradient(#fff_1.5px,transparent_1.5px)] opacity-15" : "bg-[radial-gradient(#000_1.5px,transparent_1.5px)] opacity-10"}`} />
+
+      <GitWrapBar isHeroDark={isHeroDark} />
 
       <div className="mx-auto max-w-[1280px] relative z-10">
         <div className="grid items-start gap-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
