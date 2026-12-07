@@ -1,15 +1,88 @@
 import { NextRequest, NextResponse } from "next/server";
+import { redis } from "@/lib/redis";
+
+export interface GitWrapEntry {
+  user: {
+    login: string;
+    name: string;
+    avatar_url: string;
+    followers: number;
+    following: number;
+    public_repos: number;
+    memberSince: number;
+    html_url: string;
+  };
+  stats: {
+    totalStars: number;
+    totalForks: number;
+    topLanguage: string;
+    topLanguages: { name: string; count: number }[];
+    topRepo: { name: string; stars: number; language: string | null } | null;
+    recentPushes: number;
+    recentPRs: number;
+    developerVibe: string;
+  };
+}
+
+const REDIS_KEY = "kcc:gitwrap:entries";
+const MAX_ENTRIES = 50;
+
+async function getStoredEntries(): Promise<GitWrapEntry[]> {
+  if (!redis) return [];
+  try {
+    const data = await redis.get<GitWrapEntry[]>(REDIS_KEY);
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.error("Failed to read GitWrap entries from Redis:", err);
+    return [];
+  }
+}
+
+async function saveEntryToRedis(entry: GitWrapEntry): Promise<GitWrapEntry[]> {
+  const existing = await getStoredEntries();
+  const filtered = existing.filter(
+    (item) => item.user.login.toLowerCase() !== entry.user.login.toLowerCase()
+  );
+  const updated = [entry, ...filtered].slice(0, MAX_ENTRIES);
+
+  if (redis) {
+    try {
+      await redis.set(REDIS_KEY, updated);
+    } catch (err) {
+      console.error("Failed to save GitWrap entry to Redis:", err);
+    }
+  }
+  return updated;
+}
 
 export async function GET(request: NextRequest) {
   const username = request.nextUrl.searchParams.get("username")?.trim();
 
+  // If no username is provided, return all stored GitWrap entries from Redis
   if (!username) {
-    return NextResponse.json({ error: "GitHub username is required" }, { status: 400 });
+    const entries = await getStoredEntries();
+    return NextResponse.json({ entries });
   }
 
   const cleanUsername = username.replace(/^@/, "");
   if (!/^[a-zA-Z0-9-]+$/.test(cleanUsername)) {
     return NextResponse.json({ error: "Invalid GitHub username" }, { status: 400 });
+  }
+
+  // Prevent duplicate username in Redis before calling GitHub API
+  const existingEntries = await getStoredEntries();
+  const alreadyWrapped = existingEntries.find(
+    (item) => item.user.login.toLowerCase() === cleanUsername.toLowerCase()
+  );
+  if (alreadyWrapped) {
+    return NextResponse.json(
+      {
+        error: `@${alreadyWrapped.user.login} is already in the GitWrap loop!`,
+        alreadyExists: true,
+        entries: existingEntries,
+      },
+      { status: 409 }
+    );
   }
 
   const token = process.env.GITHUB_TOKEN;
@@ -107,7 +180,7 @@ export async function GET(request: NextRequest) {
       ? new Date(user.created_at).getFullYear()
       : 2026;
 
-    return NextResponse.json({
+    const entry: GitWrapEntry = {
       user: {
         login: user.login,
         name: user.name || user.login,
@@ -128,7 +201,11 @@ export async function GET(request: NextRequest) {
         recentPRs,
         developerVibe,
       },
-    });
+    };
+
+    const entries = await saveEntryToRedis(entry);
+
+    return NextResponse.json({ entry, entries });
   } catch (error: any) {
     return NextResponse.json(
       { error: error?.message || "Failed to generate GitWrap" },

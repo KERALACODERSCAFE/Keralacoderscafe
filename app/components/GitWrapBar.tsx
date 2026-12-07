@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Github, Sparkles, X, Loader2, ArrowUpRight } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Github, Sparkles, Loader2, ArrowUpRight } from "lucide-react";
 
 interface GitWrapData {
   user: {
@@ -30,21 +30,57 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [wrapData, setWrapData] = useState<GitWrapData | null>(null);
+  const [wrapList, setWrapList] = useState<GitWrapData[]>([]);
+
+  // Load all wrapped users from Redis on mount
+  useEffect(() => {
+    fetch("/api/gitwrap")
+      .then((res) => (res.ok ? res.json() : { entries: [] }))
+      .then((data) => {
+        if (Array.isArray(data.entries) && data.entries.length > 0) {
+          setWrapList(data.entries);
+        }
+      })
+      .catch(() => {
+        // fail silently
+      });
+  }, []);
 
   const fetchGitWrap = async (targetUser: string) => {
     const clean = targetUser.trim().replace(/^@/, "");
     if (!clean) return;
 
+    // Prevent duplicate username on client before making API request
+    const existing = wrapList.find(
+      (item) => item.user.login.toLowerCase() === clean.toLowerCase()
+    );
+    if (existing) {
+      setError(`@${existing.user.login} is already in the GitWrap loop!`);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
       const res = await fetch(`/api/gitwrap?username=${encodeURIComponent(clean)}`);
-      const data = await res.json();
+      const data: { entry?: GitWrapData; entries?: GitWrapData[]; error?: string } =
+        await res.json();
+
       if (!res.ok) {
         throw new Error(data.error || "Could not fetch GitHub profile");
       }
-      setWrapData(data);
+
+      if (Array.isArray(data.entries) && data.entries.length > 0) {
+        setWrapList(data.entries);
+      } else if (data.entry) {
+        setWrapList((prev) => {
+          const filtered = prev.filter(
+            (item) => item.user.login.toLowerCase() !== data.entry!.user.login.toLowerCase()
+          );
+          return [data.entry!, ...filtered];
+        });
+      }
+      setUsername("");
     } catch (err: any) {
       setError(err?.message || "Something went wrong");
     } finally {
@@ -57,6 +93,13 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
     fetchGitWrap(username);
   };
 
+  // Repeat list enough times per marquee half so the loop is always seamless across full screen width
+  const repeatCount = wrapList.length > 0 ? Math.max(1, Math.ceil(6 / wrapList.length)) : 0;
+  const marqueeCards =
+    wrapList.length > 0
+      ? Array.from({ length: repeatCount }, () => wrapList).flat()
+      : [];
+
   return (
     <div className="relative z-30 w-full mb-8">
       <style>{`
@@ -67,15 +110,15 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
         .gitwrap-track {
           display: flex;
           width: max-content;
-          animation: gitwrapMarquee 24s linear infinite;
+          animation: gitwrapMarquee 26s linear infinite;
         }
         .gitwrap-track:hover {
           animation-play-state: paused;
         }
       `}</style>
 
-      {/* GitWrap Input Bar (aligned with hero content, avoiding pull rope) */}
-      <div className="mx-auto max-w-[1280px] pr-14 sm:pr-20 lg:pr-24">
+      {/* GitWrap Input Bar (aligned with hero content) */}
+      <div className="mx-auto max-w-[1280px]">
         <div
           className={`flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-3 p-3 sm:px-5 sm:py-3 transition-colors duration-300 ${
             isHeroDark
@@ -89,7 +132,7 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
               GitWrap 2026
             </span>
             <span className={`text-xs sm:text-sm font-bold hidden md:inline ${isHeroDark ? "text-slate-300" : "text-black/75"}`}>
-              Enter your GitHub username to wrap your year
+              Enter GitHub usernames to add them to the wrap loop
             </span>
           </div>
 
@@ -116,24 +159,6 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Wrap 🎁"}
             </button>
-
-            {wrapData && (
-              <button
-                type="button"
-                onClick={() => {
-                  setWrapData(null);
-                  setError(null);
-                }}
-                aria-label="Close GitWrap marquee"
-                className={`p-2 border-2 cursor-pointer transition-colors ${
-                  isHeroDark
-                    ? "border-white/25 bg-[#090d16] text-white hover:bg-white/10"
-                    : "border-black bg-white text-black hover:bg-slate-100"
-                }`}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
           </form>
         </div>
 
@@ -144,8 +169,8 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
         )}
       </div>
 
-      {/* Full-Width Edge-to-Edge Marquee (No Margin, Yellow Profile Card Only) */}
-      {wrapData && (
+      {/* Full-Width Edge-to-Edge Marquee (Loops All Stored Users from Redis) */}
+      {marqueeCards.length > 0 && (
         <div
           className={`mt-4 w-screen relative left-1/2 -translate-x-1/2 overflow-hidden border-y-3 py-4 ${
             isHeroDark
@@ -156,17 +181,17 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
           <div className="gitwrap-track gap-5">
             {[0, 1].map((dupIndex) => (
               <div key={dupIndex} className="flex items-stretch gap-5 shrink-0 pr-5">
-                {[0, 1, 2, 3, 4, 5].map((cardIdx) => (
+                {marqueeCards.map((item, cardIdx) => (
                   <a
-                    key={cardIdx}
-                    href={wrapData.user.html_url}
+                    key={`${dupIndex}-${item.user.login}-${cardIdx}`}
+                    href={item.user.html_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-4 border-3 border-black bg-kcc-gold text-black px-5 py-3 shadow-[4px_4px_0px_0px_rgba(255,255,255,0.25)] min-w-[300px] hover:-translate-y-0.5 transition-transform no-underline"
                   >
                     <img
-                      src={wrapData.user.avatar_url}
-                      alt={wrapData.user.login}
+                      src={item.user.avatar_url}
+                      alt={item.user.login}
                       className="w-14 h-14 rounded-none border-3 border-black object-cover shrink-0 bg-white"
                     />
                     <div className="min-w-0">
@@ -174,11 +199,11 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
                         2026 GitWrap
                       </div>
                       <div className="text-base font-black uppercase truncate flex items-center gap-1">
-                        @{wrapData.user.login}
+                        @{item.user.login}
                         <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                       </div>
                       <div className="text-xs font-extrabold mt-0.5">
-                        {wrapData.stats.developerVibe}
+                        {item.stats.developerVibe}
                       </div>
                     </div>
                   </a>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -18,9 +19,36 @@ import {
 import Link from "next/link";
 
 export default function FreelanceModal() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [isHiddenInHero, setIsHiddenInHero] = useState(pathname === "/");
   const [selectedType, setSelectedType] = useState<string>("Web Development");
   const [description, setDescription] = useState<string>("");
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      setIsHiddenInHero(false);
+      return;
+    }
+
+    const checkScroll = () => {
+      const hero = document.querySelector("main header") as HTMLElement | null;
+      if (!hero) {
+        setIsHiddenInHero(false);
+        return;
+      }
+      const heroBottom = hero.offsetTop + hero.offsetHeight;
+      setIsHiddenInHero(window.scrollY < heroBottom - 160);
+    };
+
+    checkScroll();
+    window.addEventListener("scroll", checkScroll, { passive: true });
+    window.addEventListener("resize", checkScroll);
+    return () => {
+      window.removeEventListener("scroll", checkScroll);
+      window.removeEventListener("resize", checkScroll);
+    };
+  }, [pathname]);
 
   const workTypes = [
     { label: "Web Development", icon: Code2 },
@@ -42,7 +70,9 @@ export default function FreelanceModal() {
       {/* Floating Side Button to manually trigger the modal */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-[90] bg-[#00E599] hover:bg-[#00c984] text-black font-black uppercase tracking-widest text-[11px] py-4 px-2.5 rounded-l-xl shadow-[-4px_4px_16px_rgba(0,229,153,0.35)] hover:pr-4 transition-all flex items-center justify-center gap-2 cursor-pointer group"
+        className={`fixed right-0 top-1/2 -translate-y-1/2 z-[90] bg-[#00E599] hover:bg-[#00c984] text-black font-black uppercase tracking-widest text-[11px] py-4 px-2.5 rounded-l-xl shadow-[-4px_4px_16px_rgba(0,229,153,0.35)] hover:pr-4 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer group ${
+          isHiddenInHero ? "opacity-0 pointer-events-none translate-x-full" : "opacity-100 translate-x-0"
+        }`}
         style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
         aria-label="Open Freelance Modal"
       >

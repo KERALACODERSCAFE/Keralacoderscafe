@@ -7,7 +7,6 @@ import { heroMalayalam } from "../../lib/fonts";
 
 import ScrambleText from "./ScrambleText";
 import AnimatedStarBg from "./AnimatedStarBg";
-import HeroPullRope from "./HeroPullRope";
 import HeroSnow from "./HeroSnow";
 import GitWrapBar from "./GitWrapBar";
 import React, { useState, useEffect, useRef, useMemo } from "react";
@@ -33,15 +32,15 @@ const defaultRotations = ["sm:rotate-[-2deg]", "sm:rotate-[1deg]", "sm:rotate-[-
 export default function Hero() {
   const [topContributors, setTopContributors] = useState(fallbackContributors);
   const [isBulbOn, setIsBulbOn] = useState(false);
-  const [isHeroDark, setIsHeroDark] = useState(false);
+  const isHeroDark = true;
   const [isMobile, setIsMobile] = useState(true);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("hero-dark", isHeroDark);
+    document.documentElement.classList.add("hero-dark");
     return () => {
       document.documentElement.classList.remove("hero-dark");
     };
-  }, [isHeroDark]);
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -166,12 +165,6 @@ export default function Hero() {
             : "bg-white text-black border-black"
         }`}
       >
-      {/* Interactive Pull Rope for Hero Dark Mode */}
-      <HeroPullRope
-        isDark={isHeroDark}
-        onToggle={() => setIsHeroDark((prev) => !prev)}
-      />
-
       {/* Snowfall (Active in Hero Dark Mode) */}
       <HeroSnow isActive={isHeroDark} />
 
