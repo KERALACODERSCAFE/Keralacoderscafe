@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Github, Sparkles, Loader2 } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Github, Sparkles, Loader2, Trophy, Users, Eye } from "lucide-react";
 import GitWrapPosterModal, { GitWrapPosterData } from "./GitWrapPosterModal";
 
 interface GitWrapData {
@@ -47,20 +47,46 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [wrapList, setWrapList] = useState<GitWrapPosterData[]>([]);
+  const [visitorsCount, setVisitorsCount] = useState<number | null>(null);
   const [activePoster, setActivePoster] = useState<GitWrapPosterData | null>(null);
 
-  // Load all wrapped users from Redis on mount
+  // Load & poll real-time wrapped users + visitor count from Redis
   useEffect(() => {
-    fetch("/api/gitwrap")
-      .then((res) => (res.ok ? res.json() : { entries: [] }))
-      .then((data) => {
-        if (Array.isArray(data.entries) && data.entries.length > 0) {
-          setWrapList(data.entries);
-        }
-      })
-      .catch(() => {
-        // fail silently
-      });
+    let shouldTrack = false;
+    try {
+      if (!sessionStorage.getItem("kcc_gitwrap_visited")) {
+        shouldTrack = true;
+        sessionStorage.setItem("kcc_gitwrap_visited", "1");
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    const syncLiveStats = (track: boolean) => {
+      if (document.visibilityState === "hidden") return;
+      fetch(`/api/gitwrap${track ? "?track=1" : ""}`, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          if (Array.isArray(data.entries)) {
+            setWrapList(data.entries);
+          }
+          if (typeof data.visitors === "number") {
+            setVisitorsCount(data.visitors);
+          }
+        })
+        .catch(() => {
+          // fail silently
+        });
+    };
+
+    syncLiveStats(shouldTrack);
+
+    const interval = setInterval(() => {
+      syncLiveStats(false);
+    }, 5000);
+
+    return () => clearInterval(interval);
   }, []);
 
   const fetchGitWrap = async (targetUser: string) => {
@@ -117,6 +143,16 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
     fetchGitWrap(username);
   };
 
+  // Top contributor sorted by commits
+  const topContributor = useMemo(() => {
+    if (wrapList.length === 0) return null;
+    return [...wrapList].sort((a, b) => {
+      const aScore = a.stats.totalContributions ?? a.stats.recentPushes + a.user.public_repos * 3;
+      const bScore = b.stats.totalContributions ?? b.stats.recentPushes + b.user.public_repos * 3;
+      return bScore - aScore;
+    })[0];
+  }, [wrapList]);
+
   // Repeat list enough times per marquee half so the loop is always seamless across full screen width
   const repeatCount = wrapList.length > 0 ? Math.max(1, Math.ceil(8 / wrapList.length)) : 0;
   const marqueeCards =
@@ -150,14 +186,22 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
               : "border-black bg-white text-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]"
           }`}
         >
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <span className="inline-flex items-center gap-1.5 border-2 border-black bg-kcc-gold text-black px-2.5 py-1 text-[0.65rem] font-black uppercase tracking-widest">
               <Sparkles className="w-3.5 h-3.5" />
               GitWrap 2026
             </span>
-            <span className={`text-xs sm:text-sm font-bold hidden md:inline ${isHeroDark ? "text-slate-300" : "text-black/75"}`}>
-              Enter GitHub usernames to add them to the wrap loop
+            <span className="inline-flex items-center gap-1 border-2 border-black bg-[#C8B6FF] text-black px-2 py-1 text-[0.65rem] font-black uppercase tracking-wider">
+              <Users className="w-3 h-3" />
+              {wrapList.length} Wrapped
             </span>
+            {visitorsCount !== null && (
+              <span className="inline-flex items-center gap-1.5 border-2 border-black bg-white text-black px-2 py-1 text-[0.65rem] font-black uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-[#22c55e] animate-pulse" />
+                <Eye className="w-3 h-3" />
+                {visitorsCount.toLocaleString()} Visitors
+              </span>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="flex items-center gap-2 flex-1 max-w-md">
@@ -183,6 +227,19 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Wrap 🎁"}
             </button>
+
+            {topContributor && (
+              <button
+                type="button"
+                onClick={() => setActivePoster(topContributor)}
+                title={`Top #1: @${topContributor.user.login}`}
+                className="inline-flex items-center gap-1.5 border-2 border-black bg-kcc-gold text-black px-3 py-2 text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-1px] hover:translate-y-[-1px] cursor-pointer transition-all shrink-0"
+              >
+                <Trophy className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Top: @{topContributor.user.login}</span>
+                <span className="sm:hidden">#1</span>
+              </button>
+            )}
           </form>
         </div>
 
@@ -241,6 +298,8 @@ export default function GitWrapBar({ isHeroDark }: { isHeroDark: boolean }) {
       {activePoster && (
         <GitWrapPosterModal
           data={activePoster}
+          allUsers={wrapList}
+          onSelectUser={(user) => setActivePoster(user)}
           onClose={() => setActivePoster(null)}
         />
       )}

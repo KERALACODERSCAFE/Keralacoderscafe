@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { X, Download, ExternalLink, Sparkles, GitCommit, Star, Code2, FolderGit2 } from "lucide-react";
+import { X, Download, ExternalLink, Sparkles, GitCommit } from "lucide-react";
+import { ClientCard } from "@/components/ui/client-card";
 
 export interface GitWrapPosterData {
   user: {
@@ -48,9 +49,13 @@ function getFallbackGrid(login: string): number[] {
 
 export default function GitWrapPosterModal({
   data,
+  allUsers = [],
+  onSelectUser,
   onClose,
 }: {
   data: GitWrapPosterData;
+  allUsers?: GitWrapPosterData[];
+  onSelectUser?: (user: GitWrapPosterData) => void;
   onClose: () => void;
 }) {
   const [downloading, setDownloading] = useState(false);
@@ -62,9 +67,29 @@ export default function GitWrapPosterModal({
     return getFallbackGrid(data.user.login);
   }, [data]);
 
-  const totalCommits =
-    data.stats.totalContributions ??
-    Math.max(data.stats.recentPushes + data.user.public_repos * 3, 42);
+  const getCommitScore = (item: GitWrapPosterData) =>
+    item.stats.totalContributions ??
+    Math.max(item.stats.recentPushes + item.user.public_repos * 3, 42);
+
+  // Sort all users by commits/contributions descending for the Leaderboard
+  const sortedLeaderboard = useMemo(() => {
+    const list = allUsers.length > 0 ? [...allUsers] : [data];
+    return list.sort((a, b) => getCommitScore(b) - getCommitScore(a));
+  }, [allUsers, data]);
+
+  const currentRank =
+    sortedLeaderboard.findIndex(
+      (u) => u.user.login.toLowerCase() === data.user.login.toLowerCase()
+    ) + 1;
+
+  const rankBadge =
+    currentRank === 1
+      ? "🏆 #1 Top"
+      : currentRank > 0
+      ? `#${currentRank} Rank`
+      : undefined;
+
+  const totalCommits = getCommitScore(data);
 
   // Organize 182 days into 26 columns of 7 days (GitHub style)
   const weeks = useMemo(() => {
@@ -276,90 +301,61 @@ export default function GitWrapPosterModal({
           </span>
         </div>
 
-        {/* User Profile Row */}
-        <div className="flex items-center gap-4 mb-5">
-          <div className="w-20 h-20 rounded-[22px] border-4 border-[#39d353] overflow-hidden shrink-0 bg-[#161b22]">
-            <img
-              src={data.user.avatar_url}
-              alt={data.user.login}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white truncate">
-              {data.user.name}
-            </h3>
-            <p className="text-sm font-bold text-[#39d353]">@{data.user.login}</p>
-            <span className="mt-1.5 inline-block rounded-full bg-[#161b22] border border-[#39d353]/40 px-3 py-0.5 text-xs font-bold text-kcc-gold">
-              {data.stats.developerVibe}
-            </span>
-          </div>
-        </div>
+        {/* ClientCard with Morphing Avatar Stack + Green Blocks + Progress Rings */}
+        <div className="mb-5">
+          <ClientCard
+            name={data.user.name}
+            subtitle={`@${data.user.login} • ${data.stats.developerVibe}`}
+            rankBadge={rankBadge}
+            image={data.user.avatar_url}
+            profiles={sortedLeaderboard.map((u, idx) => ({
+              id: u.user.login,
+              image: u.user.avatar_url,
+              label: `@${u.user.login}`,
+              rank: idx + 1,
+              commits: getCommitScore(u),
+              stars: u.stats.totalStars,
+            }))}
+            onSelectProfile={(login) => {
+              const found = sortedLeaderboard.find((u) => u.user.login === login);
+              if (found && onSelectUser) onSelectUser(found);
+            }}
+            ring1Label="Commits"
+            ring1ValueText={totalCommits.toLocaleString()}
+            ring1Percentage={Math.min(100, Math.round((totalCommits / 500) * 100))}
+            ring1Variant="green"
+            ring2Label={`${data.user.public_repos} Repos`}
+            ring2ValueText={`${data.stats.totalStars} ★`}
+            ring2Percentage={Math.min(100, Math.max(15, data.stats.totalStars * 2))}
+            ring2Variant="orange"
+          >
+            {/* GitHub Green Contribution Blocks */}
+            <div className="bg-[#0d1117] border border-[#39d353]/40 rounded-xl p-3">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-white flex items-center gap-1">
+                  <GitCommit className="w-3.5 h-3.5 text-[#39d353]" />
+                  {totalCommits.toLocaleString()} Contributions
+                </span>
+                <span className="text-[10px] font-bold text-kcc-gold">
+                  {data.stats.topLanguage}
+                </span>
+              </div>
 
-        {/* GitHub Green Contribution Blocks */}
-        <div className="bg-[#0d1117] border border-[#39d353]/40 rounded-xl p-3.5 sm:p-4 mb-5">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-              <GitCommit className="w-4 h-4 text-[#39d353]" />
-              {totalCommits.toLocaleString()} Contributions
-            </span>
-            <div className="flex items-center gap-1 text-[10px] text-slate-400">
-              <span>Less</span>
-              {GREEN_LEVELS.map((color, i) => (
-                <span
-                  key={i}
-                  className="w-2.5 h-2.5 rounded-[2px]"
-                  style={{ backgroundColor: color }}
-                />
-              ))}
-              <span>More</span>
-            </div>
-          </div>
-
-          <div className="grid grid-flow-col auto-cols-fr gap-[3px] overflow-hidden">
-            {weeks.map((week, wIdx) => (
-              <div key={wIdx} className="grid grid-rows-7 gap-[3px]">
-                {week.map((level, dIdx) => (
-                  <div
-                    key={dIdx}
-                    className="aspect-square w-full rounded-[2px]"
-                    style={{ backgroundColor: GREEN_LEVELS[level] || GREEN_LEVELS[0] }}
-                  />
+              <div className="grid grid-flow-col auto-cols-fr gap-[2.5px] overflow-hidden">
+                {weeks.map((week, wIdx) => (
+                  <div key={wIdx} className="grid grid-rows-7 gap-[2.5px]">
+                    {week.map((level, dIdx) => (
+                      <div
+                        key={dIdx}
+                        className="aspect-square w-full rounded-[2px]"
+                        style={{ backgroundColor: GREEN_LEVELS[level] || GREEN_LEVELS[0] }}
+                      />
+                    ))}
+                  </div>
                 ))}
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 4 Key Stat Cards */}
-        <div className="grid grid-cols-2 gap-3 mb-5">
-          <div className="bg-[#39d353] text-black border-2 border-black p-3 shadow-[3px_3px_0px_0px_rgba(255,255,255,0.2)]">
-            <div className="text-[10px] font-black uppercase tracking-wider opacity-75 flex items-center gap-1">
-              <GitCommit className="w-3 h-3" /> Commits
             </div>
-            <div className="text-xl font-black mt-0.5">{totalCommits.toLocaleString()}</div>
-          </div>
-
-          <div className="bg-kcc-gold text-black border-2 border-black p-3 shadow-[3px_3px_0px_0px_rgba(255,255,255,0.2)]">
-            <div className="text-[10px] font-black uppercase tracking-wider opacity-75 flex items-center gap-1">
-              <Star className="w-3 h-3" /> Stars Earned
-            </div>
-            <div className="text-xl font-black mt-0.5">{data.stats.totalStars} ★</div>
-          </div>
-
-          <div className="bg-kcc-green text-black border-2 border-black p-3 shadow-[3px_3px_0px_0px_rgba(255,255,255,0.2)]">
-            <div className="text-[10px] font-black uppercase tracking-wider opacity-75 flex items-center gap-1">
-              <FolderGit2 className="w-3 h-3" /> Public Repos
-            </div>
-            <div className="text-xl font-black mt-0.5">{data.user.public_repos}</div>
-          </div>
-
-          <div className="bg-[#C8B6FF] text-black border-2 border-black p-3 shadow-[3px_3px_0px_0px_rgba(255,255,255,0.2)]">
-            <div className="text-[10px] font-black uppercase tracking-wider opacity-75 flex items-center gap-1">
-              <Code2 className="w-3 h-3" /> Top Language
-            </div>
-            <div className="text-xl font-black mt-0.5 truncate">{data.stats.topLanguage}</div>
-          </div>
+          </ClientCard>
         </div>
 
         {/* Action Buttons */}

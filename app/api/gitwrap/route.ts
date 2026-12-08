@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { redis } from "@/lib/redis";
 
+export const dynamic = "force-dynamic";
+
 export interface GitWrapEntry {
   user: {
     login: string;
@@ -27,7 +29,22 @@ export interface GitWrapEntry {
 }
 
 const REDIS_KEY = "kcc:gitwrap:entries";
-const MAX_ENTRIES = 50;
+const VISITORS_KEY = "kcc:site:visitors";
+const MAX_ENTRIES = 200;
+
+async function getVisitorsCount(increment: boolean): Promise<number> {
+  if (!redis) return 0;
+  try {
+    if (increment) {
+      return await redis.incr(VISITORS_KEY);
+    }
+    const val = await redis.get<number>(VISITORS_KEY);
+    return typeof val === "number" ? val : 0;
+  } catch (err) {
+    console.error("Failed to read/increment visitors count from Redis:", err);
+    return 0;
+  }
+}
 
 async function getStoredEntries(): Promise<GitWrapEntry[]> {
   if (!redis) return [];
@@ -112,11 +129,19 @@ async function fetchContributionData(
 
 export async function GET(request: NextRequest) {
   const username = request.nextUrl.searchParams.get("username")?.trim();
+  const shouldTrack = request.nextUrl.searchParams.get("track") === "1";
 
-  // If no username is provided, return all stored GitWrap entries from Redis
+  // If no username is provided, return all stored GitWrap entries + counts from Redis
   if (!username) {
-    const entries = await getStoredEntries();
-    return NextResponse.json({ entries });
+    const [entries, visitors] = await Promise.all([
+      getStoredEntries(),
+      getVisitorsCount(shouldTrack),
+    ]);
+    return NextResponse.json({
+      entries,
+      totalWrapped: entries.length,
+      visitors,
+    });
   }
 
   const cleanUsername = username.replace(/^@/, "");
