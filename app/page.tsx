@@ -10,6 +10,7 @@ import Testimonials from "./components/Testimonials";
 import LinkedInEmbed from "./components/LinkedInEmbed";
 import Footer from "./components/Footer";
 import FloatingCTA from "./components/FloatingCTA";
+import FireworkSling from "./components/FireworkSling";
 import { getProjectVotesQuery } from "@/lib/queries";
 import { getUserVotedProjectIds } from "@/app/actions/upvote";
 
@@ -35,6 +36,7 @@ export default async function Home() {
       <LinkedInEmbed />
       <Footer />
       <FloatingCTA />
+      <FireworkSling />
     </main>
   );
 }
