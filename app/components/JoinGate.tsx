@@ -125,6 +125,15 @@ export default function JoinGate({ onStatusChange }: JoinGateProps) {
         </Link>
 
         <div className="border-4 border-black bg-white p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
+          <div className="mb-6 border-3 border-black bg-kcc-green p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            <span className="inline-block border-2 border-black bg-black px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+              Technical WhatsApp Community
+            </span>
+            <p className="mt-2 text-sm font-bold text-black">
+              Complete a few simple tech questions to join our Technical WhatsApp Community — solve them to unlock your invite!
+            </p>
+          </div>
+
           <h1 className="text-4xl font-black uppercase tracking-tight text-black leading-none">
             Where are you from?
           </h1>
@@ -318,14 +327,14 @@ export default function JoinGate({ onStatusChange }: JoinGateProps) {
       {resultPopup && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-5">
           <div
-            className={`relative w-full max-w-xl border-4 border-black p-8 text-center shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] ${
+            className={`relative w-full max-w-xl max-h-[90vh] overflow-y-auto border-4 border-black p-6 sm:p-8 text-center shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] ${
               resultPopup === "success" ? "bg-kcc-green" : "bg-white"
             }`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="join-result-title"
           >
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border-4 border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border-4 border-black bg-white shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]">
               {resultPopup === "success" ? (
                 <CheckCircle2 className="h-10 w-10 text-black" />
               ) : (
@@ -338,20 +347,92 @@ export default function JoinGate({ onStatusChange }: JoinGateProps) {
                 <h2 id="join-result-title" className="text-3xl font-black uppercase text-black leading-tight">
                   Verification Successful!
                 </h2>
-                <p className="mt-4 text-lg font-bold text-black/80">
+                <p className="mt-3 text-base sm:text-lg font-bold text-black/80">
                   You&apos;re in! Join our verified Kerala WhatsApp community below.
                 </p>
 
-                <div className="mt-8 flex flex-col gap-4">
-                  <Link
-                    href={inviteLink || "#"}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex h-16 w-full items-center justify-center gap-3 border-3 border-black bg-black px-8 text-lg font-black uppercase text-white shadow-[6px_6px_0px_0px_rgba(37,211,102,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_0px_rgba(37,211,102,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                  >
-                    <MessageCircle className="h-5 w-5 stroke-[3]" />
-                    Join WhatsApp Group
-                  </Link>
+                <div className="mt-5 space-y-4 text-left">
+                  <div className="border-3 border-black bg-white p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <p className="mb-2 text-xs font-black uppercase tracking-wider text-black/60">
+                      Official Main Technical Group
+                    </p>
+                    <ul className="mb-4 space-y-1.5 text-xs sm:text-sm font-bold text-black">
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>Direct message an admin after requesting to get approved</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>24 hours active developer group</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>Ask any tech doubts anytime</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>Present your projects for free</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>Learn &amp; connect with experienced developers</span>
+                      </li>
+                    </ul>
+                    <Link
+                      href="https://chat.whatsapp.com/CjaNEo1v7CJ9iNwgONeZeL?s=cl&p=a&iam=2"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-14 w-full items-center justify-center gap-3 border-3 border-black bg-black px-6 text-sm sm:text-base font-black uppercase text-white shadow-[5px_5px_0px_0px_rgba(37,211,102,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0px_0px_rgba(37,211,102,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                    >
+                      <MessageCircle className="h-5 w-5 shrink-0 stroke-[3]" />
+                      Official Main Technical Group
+                    </Link>
+                  </div>
+
+                  <div className="border-3 border-black bg-white p-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <p className="mb-2 text-xs font-black uppercase tracking-wider text-black/60">
+                      Entry Group
+                    </p>
+                    <ul className="mb-4 space-y-1.5 text-xs sm:text-sm font-bold text-black">
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>Join directly without admin approval</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>Entry group — wait here to be added to the main group</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>No issue if you are not active</span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="mt-1.5 inline-block h-2 w-2 shrink-0 bg-black" />
+                        <span>Regular tech updates shared</span>
+                      </li>
+                    </ul>
+                    <Link
+                      href={inviteLink || "#"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-13 w-full items-center justify-center gap-3 border-3 border-black bg-kcc-gold px-6 text-sm sm:text-base font-black uppercase text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all"
+                    >
+                      <MessageCircle className="h-5 w-5 shrink-0 stroke-[2.5]" />
+                      Join Entry Group
+                    </Link>
+                  </div>
+
+                  <div className="border-3 border-black bg-kcc-paper p-3.5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <p className="mb-1 text-xs font-black uppercase tracking-wider text-black/60">
+                      Additional &amp; Promotions
+                    </p>
+                    <p className="text-xs sm:text-sm font-bold text-black">
+                      Promotions on our WhatsApp channel, website, and project pins are available — contact an admin for more details.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-col gap-3">
 
                   <div className="flex items-center my-2">
                     <div className="flex-grow border-t-2 border-black/15" />

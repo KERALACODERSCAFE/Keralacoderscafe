@@ -1,89 +1,59 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
+import React from "react";
+
+const FLAKES = Array.from({ length: 18 }, (_, i) => ({
+  id: i,
+  left: `${((i * 19 + 7) % 96) + 2}%`,
+  size: 3 + (i % 3),
+  duration: 9 + (i % 6) * 1.6,
+  delay: -(i * 1.3),
+  opacity: 0.45 + (i % 4) * 0.12,
+}));
 
 export default function HeroSnow({ isActive }: { isActive: boolean }) {
-  const snowContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const warp = snowContainerRef.current;
-    if (!warp) return;
-
-    warp.innerHTML = "";
-    if (!isActive) return;
-
-    const ctx = gsap.context(() => {
-      gsap.set(warp, { perspective: 600 });
-      const total = 40;
-      const w = warp.clientWidth || window.innerWidth;
-      const h = warp.clientHeight || window.innerHeight;
-
-      const random = (min: number, max: number) => min + Math.random() * (max - min);
-
-      for (let i = 0; i < total; i++) {
-        const dot = document.createElement("div");
-        dot.className = "hero-snow-dot";
-        const size = random(3, 6);
-        gsap.set(dot, {
-          width: size,
-          height: size,
-          x: random(0, w),
-          y: random(-200, -50),
-          z: random(-200, 200),
-          opacity: random(0.4, 0.95),
-        });
-        warp.appendChild(dot);
-
-        gsap.to(dot, {
-          duration: random(6, 15),
-          y: h + 100,
-          ease: "none",
-          repeat: -1,
-          delay: random(-15, 0),
-        });
-        gsap.to(dot, {
-          duration: random(4, 8),
-          x: "+=100",
-          rotationZ: random(0, 180),
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
-        gsap.to(dot, {
-          duration: random(2, 8),
-          rotationX: random(0, 360),
-          rotationY: random(0, 360),
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: random(-5, 0),
-        });
-      }
-    }, snowContainerRef);
-
-    return () => {
-      ctx.revert();
-      if (warp) warp.innerHTML = "";
-    };
-  }, [isActive]);
+  if (!isActive) return null;
 
   return (
     <div
-      className={`pointer-events-none absolute inset-0 z-20 overflow-hidden transition-opacity duration-500 ${
-        isActive ? "opacity-100" : "opacity-0"
-      }`}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
     >
       <style>{`
-        .hero-snow-dot {
+        @keyframes heroSnowFall {
+          0% {
+            transform: translate3d(0, -20px, 0);
+          }
+          50% {
+            transform: translate3d(24px, 50vh, 0);
+          }
+          100% {
+            transform: translate3d(-12px, 105vh, 0);
+          }
+        }
+        .hero-snow-flake {
           position: absolute;
+          top: 0;
+          border-radius: 9999px;
           background-color: #ffffff;
-          box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
-          border-radius: 50%;
-          pointer-events: none;
+          will-change: transform;
+          animation: heroSnowFall linear infinite;
         }
       `}</style>
-      <div ref={snowContainerRef} className="absolute inset-0" />
+      {FLAKES.map((f) => (
+        <span
+          key={f.id}
+          className="hero-snow-flake"
+          style={{
+            left: f.left,
+            width: f.size,
+            height: f.size,
+            opacity: f.opacity,
+            animationDuration: `${f.duration}s`,
+            animationDelay: `${f.delay}s`,
+          }}
+        />
+      ))}
     </div>
   );
 }

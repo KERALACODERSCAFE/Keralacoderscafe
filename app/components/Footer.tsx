@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Github, MessageCircle, MessageSquare, Mail, Twitter, Coffee, Copy, Check, X, ExternalLink } from "lucide-react";
 import { HoverBorderGradient } from "@/components/ui/hover-border-gradient";
+import { RulerCarousel, type CarouselItem } from "@/components/ui/ruler-carousel";
 import { useLenis } from "lenis/react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -73,33 +74,19 @@ export default function Footer() {
   };
 
   return (
-    <footer id="footer" className="relative w-full overflow-x-clip pt-16 bg-transparent">
+    <footer id="footer" className="relative w-full overflow-hidden bg-black text-white">
 
-      {/* Black Background */}
-      <div className="absolute top-[80px] left-0 right-0 bottom-0 bg-black z-0" />
-
-      {/* Slanted shape */}
-      <div
-        className="absolute top-0 left-0 w-full h-[150px] bg-black z-0"
-        style={{ transform: "skewY(-4deg)", transformOrigin: "center" }}
-      />
-
-      {/* Cyan Banner */}
-      <div
-        className="absolute top-[-10px] left-[-5%] w-[110%] bg-[#00D9C0] flex items-center z-10 h-16 md:h-20"
-        style={{ transform: "skewY(-4deg)", transformOrigin: "center" }}
-      >
-        <FooterMarquee />
-      </div>
+      {/* Ruler Carousel Marquee */}
+      <RulerCarousel originalItems={footerRulerItems} compact autoPlayMs={2600} />
 
       {/* Footer Content */}
-      <div className="relative z-20 px-6 pt-32 pb-20 md:px-12 lg:px-24">
+      <div className="relative z-20 px-6 pt-16 pb-20 md:px-12 lg:px-24">
         <div className="mx-auto max-w-[1280px]">
           <div className="grid gap-16 lg:gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
 
             {/* Column 1: Brand */}
             <div>
-              <h2 className="text-2xl font-black uppercase tracking-tight mb-4">
+              <h2 className="text-2xl font-black uppercase tracking-tight text-white mb-4">
                 Kerala Coders Cafe
               </h2>
               <p className="text-white/70 text-sm mb-10 max-w-sm font-medium leading-relaxed">
@@ -329,30 +316,11 @@ export default function Footer() {
   );
 }
 
-const footerQuotes = [
-  "BUILD WITH PASSION",
-  "SHIP IT TODAY",
-  "DEBUG YOUR DREAMS",
-  "CODE IN PUBLIC",
-  "LEARN TOGETHER",
-  "OPEN SOURCE KERALA",
+const footerRulerItems: CarouselItem[] = [
+  { id: 1, title: "BUILD WITH PASSION" },
+  { id: 2, title: "SHIP IT TODAY" },
+  { id: 3, title: "DEBUG YOUR DREAMS" },
+  { id: 4, title: "CODE IN PUBLIC" },
+  { id: 5, title: "LEARN TOGETHER" },
+  { id: 6, title: "OPEN SOURCE KERALA" },
 ];
-
-function FooterMarquee() {
-  // Use an even number of repeats so that 50% translation is a perfect loop
-  const repeated = [...footerQuotes, ...footerQuotes, ...footerQuotes, ...footerQuotes];
-  return (
-    <div className="flex items-center overflow-hidden w-full">
-      <div className="flex items-center whitespace-nowrap animate-marquee-footer w-max">
-        {repeated.map((q, i) => (
-          <div key={i} className="flex items-center gap-8 md:gap-12 mr-8 md:mr-12">
-            <span className="text-2xl md:text-4xl font-black tracking-tight text-black uppercase">
-              {q}
-            </span>
-            <span className="text-xl md:text-3xl font-black text-black">✱</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}

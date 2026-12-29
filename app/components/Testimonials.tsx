@@ -5,6 +5,10 @@ import { database } from "@/lib/firebase";
 import { ref, onValue } from "firebase/database";
 import { cn } from "@/lib/utils";
 import { HexagonPattern } from "@/components/ui/hexagon-pattern";
+import {
+  StaggerTestimonials,
+  type StaggerTestimonialItem,
+} from "@/components/ui/stagger-testimonials";
 
 interface TestimonialItem {
   id: string;
@@ -165,195 +169,50 @@ export default function Testimonials() {
   }, []);
 
   const displayTestimonials = testimonials.length > 0 ? testimonials : fallbackTestimonials;
-  
-  // Split into two rows
-  const midIndex = Math.ceil(displayTestimonials.length / 2);
-  const row1Items = displayTestimonials.slice(0, midIndex);
-  const row2Items = displayTestimonials.slice(midIndex);
 
-  // Duplicate each row content for infinite horizontal scrolling
-  const marqueeRow1 = [...row1Items, ...row1Items, ...row1Items, ...row1Items];
-  const marqueeRow2 = [...row2Items, ...row2Items, ...row2Items, ...row2Items];
-
-  const getCardBgColor = (idx: number) => {
-    const colors = [
-      "bg-white",
-      "bg-[#FFFBEB]", // amber
-      "bg-[#E6F9F6]", // teal
-      "bg-[#F5F3FF]", // violet
-      "bg-[#FFF0F5]", // lavenderblush
-    ];
-    return colors[idx % colors.length];
-  };
+  const staggerItems: StaggerTestimonialItem[] = displayTestimonials.map((item, idx) => ({
+    tempId: item.id || idx,
+    testimonial: item.quote,
+    by: item.designation || item.company
+      ? `${item.name}, ${[item.company, item.designation].filter(Boolean).join(" / ")}`
+      : item.name,
+    imgSrc: item.src,
+  }));
 
   return (
-    <>
-      <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes marquee-left-anim {
-          0% {
-            transform: translateX(0);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
-        }
-        @keyframes marquee-right-anim {
-          0% {
-            transform: translateX(-50%);
-          }
-          100% {
-            transform: translateX(0);
-          }
-        }
+    <section className="relative overflow-hidden bg-white border-t-4 border-black py-24 px-6 md:px-12" id="testimonials">
+      <HexagonPattern
+        radius={40}
+        x={-1}
+        y={-1}
+        interactive
+        className={cn(
+          "[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)]"
+        )}
+      />
 
-        .marquee-row-left {
-          display: flex;
-          gap: 1.75rem;
-          width: max-content;
-          animation: marquee-left-anim 45s linear infinite;
-        }
-
-        .marquee-row-right {
-          display: flex;
-          gap: 1.75rem;
-          width: max-content;
-          animation: marquee-right-anim 45s linear infinite;
-        }
-
-        .marquee-row-left:hover,
-        .marquee-row-right:hover {
-          animation-play-state: paused;
-        }
-      `}} />
-
-      <section className="relative overflow-hidden bg-white border-t-4 border-black py-24 px-6 md:px-12" id="testimonials">
-        <HexagonPattern
-          radius={40}
-          x={-1}
-          y={-1}
-          interactive
-          className={cn(
-            "[mask-image:linear-gradient(to_bottom_right,white,transparent,transparent)]"
-          )}
-        />
-        
-        <div className="mx-auto max-w-[1280px] relative z-10">
-          
-          {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="inline-block border-[3px] border-black bg-[#FFE66D] px-4 py-1.5 text-xs font-black uppercase tracking-widest text-black shadow-[3px_3px_0px_rgba(0,0,0,1)] mb-4 -rotate-1">
-              Feedback
-            </span>
-            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-black leading-tight">
-              Loved by the <span className="underline decoration-4 decoration-[#69faab] underline-offset-4">Community</span>
-            </h2>
-            <p className="mt-4 text-black/70 font-bold text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">
-              Kerala Coders Cafe is built on collaborations, shared knowledge, and opportunities. Here is what our members say about their experience in the hub.
-            </p>
-          </div>
-
-          {loading ? (
-            <div className="flex justify-center py-16">
-              <div className="w-12 h-12 border-4 border-black border-t-transparent rounded-full animate-spin" />
-            </div>
-          ) : (
-            <div className="flex flex-col gap-8 w-full">
-              
-              {/* Row 1: Scrolling Left */}
-              <div className="w-full overflow-hidden py-4 relative">
-                {/* Horizontal Fade Gradients */}
-                <div className="absolute top-0 bottom-0 left-0 w-20 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-                <div className="absolute top-0 bottom-0 right-0 w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
-
-                <div className="marquee-row-left">
-                  {marqueeRow1.map((item, idx) => {
-                    const bgColor = getCardBgColor(idx);
-                    return (
-                      <div 
-                        key={`${item.id}-nb-r1-${idx}`}
-                        className={`${bgColor} border-[3px] border-black p-6 sm:p-7 shadow-[6px_6px_0px_rgba(0,0,0,1)] hover:-translate-x-1.5 hover:-translate-y-1.5 hover:shadow-[10px_10px_0px_rgba(0,0,0,1)] transition-all duration-200 w-[300px] sm:w-[350px] shrink-0 flex flex-col justify-between cursor-default`}
-                      >
-                        <div className="mb-6">
-                          {/* Bold Quote SVG */}
-                          <svg className="w-8 h-8 text-black opacity-15 mb-3" fill="currentColor" viewBox="0 0 32 32">
-                            <path d="M10 8c-3.3 0-6 2.7-6 6v10h10V14H6c0-2.2 1.8-4 4-4V8zm12 0c-3.3 0-6 2.7-6 6v10h10V14h-8c0-2.2 1.8-4 4-4V8z"/>
-                          </svg>
-                          <p className="text-black font-extrabold text-xs sm:text-sm leading-relaxed line-clamp-4">
-                            "{item.quote}"
-                          </p>
-                        </div>
-                        
-                        <div className="flex items-center gap-3 border-t-[2px] border-black/10 pt-4">
-                          <img 
-                            src={item.src} 
-                            alt={item.name} 
-                            className="w-10 h-10 rounded-full object-cover border-[2px] border-black shadow-[2px_2px_0px_rgba(0,0,0,1)]"
-                          />
-                          <div className="min-w-0">
-                            <h4 className="text-xs sm:text-sm font-black text-black truncate capitalize">
-                              {item.name}
-                            </h4>
-                            <p className="text-[10px] font-black text-black/60 truncate mt-0.5 uppercase tracking-wider">
-                              {item.designation || item.company ? [item.company, item.designation].filter(Boolean).join(" / ") : "Community Member"}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Row 2: Scrolling Right */}
-              <div className="w-full overflow-hidden py-4 relative">
-                {/* Horizontal Fade Gradients */}
-                <div className="absolute top-0 bottom-0 left-0 w-20 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-                <div className="absolute top-0 bottom-0 right-0 w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
-
-                <div className="marquee-row-right">
-                  {marqueeRow2.map((item, idx) => {
-                    const bgColor = getCardBgColor(idx + 3); // shift color indexing
-                    return (
-                      <div 
-                        key={`${item.id}-nb-r2-${idx}`}
-                        className={`${bgColor} border-[3px] border-black p-6 sm:p-7 shadow-[6px_6px_0px_rgba(0,0,0,1)] hover:-translate-x-1.5 hover:-translate-y-1.5 hover:shadow-[10px_10px_0px_rgba(0,0,0,1)] transition-all duration-200 w-[300px] sm:w-[350px] shrink-0 flex flex-col justify-between cursor-default`}
-                      >
-                        <div className="mb-6">
-                          {/* Bold Quote SVG */}
-                          <svg className="w-8 h-8 text-black opacity-15 mb-3" fill="currentColor" viewBox="0 0 32 32">
-                            <path d="M10 8c-3.3 0-6 2.7-6 6v10h10V14H6c0-2.2 1.8-4 4-4V8zm12 0c-3.3 0-6 2.7-6 6v10h10V14h-8c0-2.2 1.8-4 4-4V8z"/>
-                          </svg>
-                          <p className="text-black font-extrabold text-xs sm:text-sm leading-relaxed line-clamp-4">
-                            "{item.quote}"
-                          </p>
-                        </div>
-                        
-                        <div className="flex items-center gap-3 border-t-[2px] border-black/10 pt-4">
-                          <img 
-                            src={item.src} 
-                            alt={item.name} 
-                            className="w-10 h-10 rounded-full object-cover border-[2px] border-black shadow-[2px_2px_0px_rgba(0,0,0,1)]"
-                          />
-                          <div className="min-w-0">
-                            <h4 className="text-xs sm:text-sm font-black text-black truncate capitalize">
-                              {item.name}
-                            </h4>
-                            <p className="text-[10px] font-black text-black/60 truncate mt-0.5 uppercase tracking-wider">
-                              {item.designation || item.company ? [item.company, item.designation].filter(Boolean).join(" / ") : "Community Member"}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-            </div>
-          )}
-
+      <div className="mx-auto max-w-[1280px] relative z-10">
+        {/* Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <span className="inline-block border-[3px] border-black bg-[#FFE66D] px-4 py-1.5 text-xs font-black uppercase tracking-widest text-black shadow-[3px_3px_0px_rgba(0,0,0,1)] mb-4 -rotate-1">
+            Feedback
+          </span>
+          <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-black leading-tight">
+            Loved by the <span className="underline decoration-4 decoration-[#69faab] underline-offset-4">Community</span>
+          </h2>
+          <p className="mt-4 text-black/70 font-bold text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">
+            Kerala Coders Cafe is built on collaborations, shared knowledge, and opportunities. Here is what our members say about their experience in the hub.
+          </p>
         </div>
-      </section>
-    </>
+
+        {loading ? (
+          <div className="flex justify-center py-16">
+            <div className="w-12 h-12 border-4 border-black border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : (
+          <StaggerTestimonials items={staggerItems} />
+        )}
+      </div>
+    </section>
   );
 }

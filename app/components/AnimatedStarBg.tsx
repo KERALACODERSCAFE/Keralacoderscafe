@@ -112,7 +112,7 @@ export default function AnimatedStarBg({ className = "" }: { className?: string 
             <polygon points="64 19 70.966 48.975 85.213 42.787 79.025 57.034 109 64 79.025 70.966 85.213 85.213 70.966 79.025 64 109 57.034 79.025 42.787 85.213 48.975 70.966 19 64 48.975 57.034 42.787 42.787 57.034 48.975 64 19" />
             <polygon points="64 4 73.287 43.966 92.284 35.716 84.034 54.713 124 64 84.034 73.287 92.284 92.284 73.287 84.034 64 124 54.713 84.034 35.716 92.284 43.966 73.287 4 64 43.966 54.713 35.716 35.716 54.713 43.966 64 4" />
           </g>
-          <g filter="url(#kcc-star-glow)">
+          <g>
             <g stroke={palette.primary} className="transition-colors duration-300">
               <polygon
                 className="kcc-star__stroke"

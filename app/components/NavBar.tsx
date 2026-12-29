@@ -33,45 +33,54 @@ export default function NavBar() {
   useEffect(() => {
     lastScrollY.current = window.scrollY;
 
+    let rafId = 0;
+
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      if (!isClickScroll.current) {
-        if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
-          setIsVisible(false);
-        } else if (currentScrollY < lastScrollY.current) {
-          setIsVisible(true);
-        }
-      }
-      lastScrollY.current = currentScrollY;
-
-      if (window.location.pathname === "/") {
-        const sections = navLinks.map(link => {
-          const hashIndex = link.href.indexOf("#");
-          const id = hashIndex !== -1 ? link.href.substring(hashIndex + 1) : "";
-          const element = id ? document.getElementById(id) : (link.name === "Home" ? document.body : null);
-          return { name: link.name, element };
-        });
-
-        const scrollPosition = window.scrollY + 200;
-        let foundSection = "Home";
-        for (let i = sections.length - 1; i >= 0; i--) {
-          const section = sections[i];
-          if (section.element) {
-            const rect = section.element.getBoundingClientRect();
-            if (scrollPosition >= rect.top + window.scrollY) {
-              foundSection = section.name;
-              break;
-            }
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const currentScrollY = window.scrollY;
+        if (!isClickScroll.current) {
+          if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
+            setIsVisible(false);
+          } else if (currentScrollY < lastScrollY.current) {
+            setIsVisible(true);
           }
         }
-        if (!isClickScroll.current) {
-          setActiveSection(foundSection);
+        lastScrollY.current = currentScrollY;
+
+        if (window.location.pathname === "/") {
+          const sections = navLinks.map(link => {
+            const hashIndex = link.href.indexOf("#");
+            const id = hashIndex !== -1 ? link.href.substring(hashIndex + 1) : "";
+            const element = id ? document.getElementById(id) : (link.name === "Home" ? document.body : null);
+            return { name: link.name, element };
+          });
+
+          const scrollPosition = window.scrollY + 200;
+          let foundSection = "Home";
+          for (let i = sections.length - 1; i >= 0; i--) {
+            const section = sections[i];
+            if (section.element) {
+              const rect = section.element.getBoundingClientRect();
+              if (scrollPosition >= rect.top + window.scrollY) {
+                foundSection = section.name;
+                break;
+              }
+            }
+          }
+          if (!isClickScroll.current) {
+            setActiveSection(foundSection);
+          }
         }
-      }
+      });
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -151,6 +160,13 @@ export default function NavBar() {
       className={`fixed inset-x-0 top-0 z-50 backdrop-blur-sm transition-all duration-300 ${isVisible ? "translate-y-0" : "-translate-y-full"
         } ${isDarkNav ? "bg-black/95" : "bg-white/95"}`}
     >
+      <div className="border-b border-black/15 bg-kcc-gold px-2 sm:px-3 py-1 text-center text-[9px] sm:text-xs font-black uppercase tracking-tight sm:tracking-wide text-black whitespace-nowrap overflow-hidden text-ellipsis">
+        <span className="sm:hidden">Promotions: WhatsApp, Website &amp; Project Pin — </span>
+        <span className="hidden sm:inline">Promotions in WhatsApp Channel, Website &amp; Project Pin Available — </span>
+        <Link href="/teams" className="underline underline-offset-2 hover:opacity-75">
+          Contact Admin
+        </Link>
+      </div>
       <div className={`border-b-2 border-dashed ${isDarkNav ? "border-white/10" : "border-black/10"}`}>
         <nav className="w-full px-4 py-2.5 sm:py-3 sm:px-6">
           <div className="flex items-center justify-between gap-3 flex-wrap lg:flex-nowrap">

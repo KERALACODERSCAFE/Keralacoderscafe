@@ -33,7 +33,7 @@ const Marquee: React.FC<MarqueeProps> = ({
   quotes = communityQuotes,
   className,
   theme = "dark",
-  mt = "mt-[100px] lg:mt-[72px]",
+  mt = "mt-[126px] lg:mt-[98px]",
   mb = "mb-[100px]",
   variant = "default",
   slantedHeight = "100px",

@@ -30,6 +30,220 @@ export default function Events({ isDetailsPage = false }: EventsProps) {
     }
   };
 
+  if (!isDetailsPage) {
+    return (
+      <section className="relative w-full bg-[#111] py-6 px-4 md:px-8 z-10 selection:bg-[#ccff00] selection:text-black">
+        <style>{`
+          .kcc{container-type:inline-size;max-width:1100px;margin:auto;font-family:ui-monospace,Consolas,monospace;color:#ccc}
+          .kcc *{box-sizing:border-box}
+          .kcc-card{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding:24px;border:1px solid #3a3a3a;background:#121212}
+          .kcc-tag{display:inline-block;padding:5px 10px;margin:0 6px 6px 0;font-size:12px;font-weight:700;border:1px solid #7b61ff;background:#7b61ff;color:#fff}
+          .kcc-tag.soon{background:none;border-color:#7a9900;color:#ccff00}
+          .kcc h2{margin:6px 0;font:800 32px/1.1 Manrope,system-ui,sans-serif;color:#f5f5f5}
+          .kcc h2 span{color:#7b61ff}
+          .kcc p{font-size:13px;line-height:1.8;overflow-wrap:anywhere;margin:12px 0 18px}
+          .kcc p a{color:#ccff00;font-weight:700}
+          .kcc-btn{display:inline-block;padding:14px 20px;background:#ccff00;color:#111;font-weight:700;text-decoration:none;letter-spacing:1px}
+          .kcc-btn:hover{background:#fff}
+          .kcc-video{position:relative}
+          .kcc svg{display:block;width:100%;height:auto;border:1px solid #3a3a3a;background:#0c0c0c}
+          .kcc input{position:absolute;right:8px;top:8px;accent-color:#ccff00;cursor:pointer}
+          .kcc .s{opacity:0;animation:kcc-scene 12s infinite}
+          .kcc .s2{animation-delay:4s}.kcc .s3{animation-delay:8s}
+          @keyframes kcc-scene{0%{opacity:0}3%,31%{opacity:1}34%,100%{opacity:0}}
+          .kcc .talk{animation:kcc-talk 1.2s infinite}
+          @keyframes kcc-talk{50%{stroke-opacity:.15}}
+          .kcc .bar{transform-origin:0 0;animation:kcc-bar 12s linear infinite}
+          @keyframes kcc-bar{from{transform:scaleX(0)}}
+          .kcc .pop{opacity:0;animation:kcc-pop 12s infinite both}
+          @keyframes kcc-pop{0%{opacity:0;transform:translateY(24px)}4%,27%{opacity:1}33%,100%{opacity:0;transform:translateY(-22px)}}
+          .kcc .a1,.kcc .a2,.kcc .a3,.kcc .a4{opacity:0;animation:12s infinite}
+          .kcc .a1{animation-name:kcc-a1}.kcc .a2{animation-name:kcc-a2}.kcc .a3{animation-name:kcc-a3}.kcc .a4{animation-name:kcc-a4}
+          @keyframes kcc-a1{0%,35%{opacity:0}38%,100%{opacity:1}}
+          @keyframes kcc-a2{0%,42%{opacity:0}45%,100%{opacity:1}}
+          @keyframes kcc-a3{0%,49%{opacity:0}53%,100%{opacity:1}}
+          @keyframes kcc-a4{0%,56%{opacity:0}60%,100%{opacity:1}}
+          .kcc input:checked~svg *{animation-play-state:paused}
+          @container (max-width:700px){.kcc-card{grid-template-columns:1fr;padding:16px}.kcc-btn{display:block;text-align:center}}
+          @media (prefers-reduced-motion:reduce){.kcc .pop,.kcc .a1,.kcc .a2,.kcc .a3,.kcc .a4{opacity:1}.kcc svg *{animation:none!important}.kcc .s1{opacity:1}}
+        `}</style>
+        <div className="kcc">
+          <div className="kcc-card">
+            <div>
+              <span className="kcc-tag">ONLINE MEETUP</span>
+              <span className="kcc-tag soon">COMING SOON</span>
+              <h2>
+                SUNDAY <span>MEETUP</span>
+              </h2>
+              <p>
+                Want to present your project? Email{" "}
+                <a href="mailto:keralacoderscafe@gmail.com">keralacoderscafe@gmail.com</a> and we
+                will arrange your Sunday presentation slot.
+              </p>
+              <Link className="kcc-btn" href="/events/sunday-meetup">
+                VIEW DETAILS ↗
+              </Link>
+            </div>
+            <div className="kcc-video">
+              <input type="checkbox" aria-label="Pause animation" title="Pause" />
+              <svg
+                viewBox="0 0 400 225"
+                role="img"
+                aria-label="Meetup preview: video call, project demo, book your slot"
+                fontFamily="monospace"
+                fontWeight="700"
+              >
+                <g className="s s1">
+                  <g fill="#1d1d1d">
+                    <rect x="20" y="20" width="175" height="80" />
+                    <rect x="205" y="20" width="175" height="80" />
+                    <rect x="20" y="108" width="175" height="80" />
+                    <rect x="205" y="108" width="175" height="80" />
+                  </g>
+                  <g fill="#7b61ff">
+                    <circle cx="107" cy="48" r="16" />
+                    <path d="M80 90a27 22 0 0 1 54 0z" />
+                    <circle cx="107" cy="136" r="16" />
+                    <path d="M80 178a27 22 0 0 1 54 0z" />
+                  </g>
+                  <g fill="#ccff00">
+                    <circle cx="292" cy="48" r="16" />
+                    <path d="M265 90a27 22 0 0 1 54 0z" />
+                  </g>
+                  <g fill="#eee">
+                    <circle cx="292" cy="136" r="16" />
+                    <path d="M265 178a27 22 0 0 1 54 0z" />
+                  </g>
+                  <rect
+                    className="talk"
+                    x="205"
+                    y="20"
+                    width="175"
+                    height="80"
+                    fill="none"
+                    stroke="#ccff00"
+                    strokeWidth="3"
+                  />
+                  <text x="200" y="207" fill="#eee" fontSize="14" textAnchor="middle">
+                    Join online every Sunday
+                  </text>
+                  <g className="pop" style={{ animationDelay: "0.3s" }}>
+                    <rect x="28" y="150" width="132" height="24" rx="12" fill="#ccff00" />
+                    <text x="94" y="166" fill="#111" fontSize="12" textAnchor="middle">
+                      Nice project! 🔥
+                    </text>
+                  </g>
+                  <g className="pop" style={{ animationDelay: "0.9s" }}>
+                    <rect x="232" y="120" width="112" height="24" rx="12" fill="#7b61ff" />
+                    <text x="288" y="136" fill="#fff" fontSize="12" textAnchor="middle">
+                      Super da! 👏
+                    </text>
+                  </g>
+                  <g className="pop" style={{ animationDelay: "1.5s" }}>
+                    <rect x="128" y="88" width="136" height="24" rx="12" fill="#eee" />
+                    <text x="196" y="104" fill="#111" fontSize="12" textAnchor="middle">
+                      Adipoli work 😍
+                    </text>
+                  </g>
+                  <g className="pop" style={{ animationDelay: "0.1s" }}>
+                    <text x="185" y="170" fontSize="22">
+                      ❤️
+                    </text>
+                  </g>
+                  <g className="pop" style={{ animationDelay: "0.7s" }}>
+                    <text x="355" y="175" fontSize="22">
+                      👍
+                    </text>
+                  </g>
+                  <g className="pop" style={{ animationDelay: "1.2s" }}>
+                    <text x="30" y="95" fontSize="22">
+                      🎉
+                    </text>
+                  </g>
+                  <g className="pop" style={{ animationDelay: "1.8s" }}>
+                    <text x="200" y="140" fontSize="22">
+                      🚀
+                    </text>
+                  </g>
+                </g>
+                <g className="s s2" fontSize="12">
+                  <circle cx="34" cy="30" r="14" fill="#7b61ff" />
+                  <g className="a1">
+                    <rect x="56" y="16" width="260" height="28" rx="14" fill="#eee" />
+                    <text x="70" y="34" fill="#111">
+                      Ithaanu ente project: My Site
+                    </text>
+                  </g>
+                  <g className="a2">
+                    <rect x="120" y="50" width="264" height="28" rx="14" fill="#7b61ff" />
+                    <text x="134" y="68" fill="#fff">
+                      Nice! Dark mode koode add cheyyu 💡
+                    </text>
+                  </g>
+                  <rect x="16" y="90" width="180" height="96" fill="#eee" />
+                  <rect x="28" y="102" width="110" height="10" fill="#888" />
+                  <rect x="28" y="122" width="150" height="6" fill="#bbb" />
+                  <rect x="28" y="156" width="64" height="18" fill="#999" />
+                  <g className="a4">
+                    <rect
+                      x="16"
+                      y="90"
+                      width="180"
+                      height="96"
+                      fill="#1d1d1d"
+                      stroke="#ccff00"
+                      strokeWidth="2"
+                    />
+                    <rect x="28" y="102" width="110" height="10" fill="#7b61ff" />
+                    <rect x="28" y="122" width="150" height="6" fill="#ddd" />
+                    <rect x="28" y="156" width="84" height="20" rx="10" fill="#ccff00" />
+                    <text x="164" y="112" fontSize="16">
+                      ✨
+                    </text>
+                  </g>
+                  <rect x="204" y="90" width="180" height="96" fill="#1d1d1d" />
+                  <g className="a3" fill="#ccff00">
+                    <text x="214" y="112">
+                      body.dark {"{"}
+                    </text>
+                    <text x="228" y="132" fill="#eee">
+                      background: #111;
+                    </text>
+                    <text x="228" y="152" fill="#eee">
+                      color: #fff;
+                    </text>
+                    <text x="214" y="172">
+                      {"}"}
+                    </text>
+                  </g>
+                  <text className="a4" x="200" y="207" fill="#ccff00" fontSize="14" textAnchor="middle">
+                    Site improved! ✅
+                  </text>
+                </g>
+                <g className="s s3" textAnchor="middle">
+                  <text x="200" y="80" fill="#f5f5f5" fontSize="30" fontFamily="system-ui,sans-serif">
+                    YOUR TURN
+                  </text>
+                  <text x="200" y="114" fill="#7b61ff" fontSize="30" fontFamily="system-ui,sans-serif">
+                    TO PRESENT
+                  </text>
+                  <rect x="50" y="138" width="300" height="38" fill="#ccff00" />
+                  <text x="200" y="162" fill="#111" fontSize="14">
+                    keralacoderscafe@gmail.com
+                  </text>
+                  <text x="200" y="207" fill="#eee" fontSize="14">
+                    Email us to get a slot
+                  </text>
+                </g>
+                <rect className="bar" y="220" width="400" height="5" fill="#ccff00" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative w-full bg-[#111] text-white py-12 px-4 md:px-8 overflow-x-hidden flex justify-center z-10 selection:bg-[#ccff00] selection:text-black">
       <style>{`
@@ -263,37 +477,39 @@ export default function Events({ isDetailsPage = false }: EventsProps) {
             </div>
             
             {/* Middle: Text */}
-            <div className="flex-1 p-8 md:p-12 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-black/20">
-              <h3 className="font-archivo font-black text-3xl md:text-4xl lg:text-5xl text-black uppercase leading-tight tracking-tight">
-                LET'S GET TO KNOW WHAT <br className="hidden md:block" />
+            <div className="flex-1 min-w-0 p-6 md:p-10 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-black/20">
+              <h3 className="font-archivo font-black text-2xl sm:text-3xl lg:text-4xl text-black uppercase leading-tight tracking-tight">
+                LET&apos;S GET TO KNOW WHAT <br className="hidden md:block" />
                 PROJECTS/PRODUCTS EVERYONE <br className="hidden md:block" />
                 IS WORKING ON! 
-                <span className="inline-flex bg-black p-2 ml-4 align-middle translate-y-[-4px]">
-                  <Zap className="w-6 h-6 lg:w-8 lg:h-8 text-[#ccff00]" fill="currentColor" />
+                <span className="inline-flex bg-black p-2 ml-3 align-middle translate-y-[-2px]">
+                  <Zap className="w-6 h-6 text-[#ccff00]" fill="currentColor" />
                 </span>
               </h3>
             </div>
 
             {/* Right: Buttons */}
-            <div className="p-8 md:p-12 flex flex-col justify-center gap-8 w-full lg:w-[400px]">
-              <div className="flex flex-col gap-3">
+            <div className="p-6 md:p-8 flex flex-col justify-center gap-6 w-full lg:w-[330px] shrink-0">
+              <div className="flex flex-col gap-2.5">
                 <span className="text-xs font-bold text-black uppercase tracking-widest font-space">GET THE MEET LINK</span>
                 <a 
                   href="https://whatsapp.com/channel/0029Vb7rrWPA2pLKAUOz4F29" 
                   target="_blank" 
                   rel="noopener noreferrer" 
-                  className="flex justify-between items-center bg-[#ccff00] text-black font-bold px-5 py-4 uppercase text-sm border-2 border-transparent hover:border-black transition-all font-space"
+                  className="flex justify-between items-center gap-3 bg-[#ccff00] text-black font-bold px-4 py-3.5 uppercase text-xs sm:text-sm whitespace-nowrap border-2 border-transparent hover:border-black transition-all font-space"
                 >
-                  JOIN WHATSAPP CHANNEL <ArrowRight className="w-5 h-5" />
+                  <span>JOIN WHATSAPP CHANNEL</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
               </div>
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5">
                 <span className="text-xs font-bold text-black uppercase tracking-widest font-space">WANT TO PRESENT?</span>
                 <a 
                   href="mailto:Keralacoderscafe@gmail.com"
-                  className="flex justify-between items-center bg-black text-white font-bold px-5 py-4 uppercase text-sm border-2 border-transparent hover:border-white hover:bg-[#111] transition-all font-space"
+                  className="flex justify-between items-center gap-3 bg-black text-white font-bold px-4 py-3.5 uppercase text-xs sm:text-sm whitespace-nowrap border-2 border-transparent hover:border-white hover:bg-[#111] transition-all font-space"
                 >
-                  CONTACT ADMIN <ArrowRight className="w-5 h-5" />
+                  <span>CONTACT ADMIN</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
               </div>
             </div>
