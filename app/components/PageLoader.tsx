@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import HeroFireworks from "./HeroFireworks";
 
 const PageLoader: React.FC = () => {
   const lineRef = useRef<SVGTextElement>(null);
@@ -217,6 +218,9 @@ const PageLoader: React.FC = () => {
 
       {/* Dark Grain Overlay */}
       <div className="kcc-paper-grain pointer-events-none fixed inset-0" />
+
+      {/* Fireworks Background */}
+      <HeroFireworks id="loaderFireworks" />
 
       {/* Immediate KCC SVG Logo */}
       <div className="relative z-10 w-full max-w-[260px] sm:max-w-[340px] mb-2">

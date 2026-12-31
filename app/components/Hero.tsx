@@ -6,8 +6,7 @@ import ColourfulText from "./ColourfulText";
 import { heroMalayalam } from "../../lib/fonts";
 
 import ScrambleText from "./ScrambleText";
-import AnimatedStarBg from "./AnimatedStarBg";
-import HeroSnow from "./HeroSnow";
+import HeroFireworks from "./HeroFireworks";
 import GitWrapBar from "./GitWrapBar";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Script from "next/script";
@@ -32,15 +31,8 @@ const defaultRotations = ["sm:rotate-[-2deg]", "sm:rotate-[1deg]", "sm:rotate-[-
 export default function Hero() {
   const [topContributors, setTopContributors] = useState(fallbackContributors);
   const [isBulbOn, setIsBulbOn] = useState(false);
-  const isHeroDark = true;
+  const isHeroDark = false;
   const [isMobile, setIsMobile] = useState(true);
-
-  useEffect(() => {
-    document.documentElement.classList.add("hero-dark");
-    return () => {
-      document.documentElement.classList.remove("hero-dark");
-    };
-  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -159,14 +151,14 @@ export default function Hero() {
         }
       `}</style>
       <header
-        className={`relative overflow-clip px-6 pb-28 pt-12 md:px-12 lg:pb-36 lg:pt-20 border-b-4 transition-colors duration-500 ${
+        className={`hero relative overflow-clip px-6 pb-28 pt-12 md:px-12 lg:pb-36 lg:pt-20 border-b-4 transition-colors duration-500 ${
           isHeroDark
             ? "bg-[#090d16] text-white border-white/20"
             : "bg-white text-black border-black"
         }`}
       >
-      {/* Snowfall (Active in Hero Dark Mode) */}
-      <HeroSnow isActive={isHeroDark} />
+      {/* Fireworks */}
+      <HeroFireworks id="heroFireworks" light />
 
       {/* Geometric Background Elements */}
       <div className={`absolute top-20 left-10 h-32 w-32 border-4 bg-kcc-gold -z-10 rotate-12 hidden lg:block transition-colors duration-500 ${isHeroDark ? "border-white/30 shadow-[8px_8px_0px_0px_rgba(255,255,255,0.18)]" : "border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]"}`} />
@@ -185,9 +177,6 @@ export default function Hero() {
               </div>
 
               <div className="relative">
-                {isHeroDark && (
-                  <AnimatedStarBg className="absolute -top-10 right-0 sm:-top-16 sm:right-6 w-[190px] h-[190px] sm:w-[270px] sm:h-[270px] z-0 opacity-95 animate-in fade-in duration-500" />
-                )}
                 <h1 className={`relative z-30 mt-2 max-w-[850px] text-[clamp(3.5rem,10vw,7.5rem)] font-black leading-[0.88] tracking-[-0.05em] uppercase pointer-events-none transition-colors duration-500 ${isHeroDark ? "text-white" : "text-black"}`}>
                 <ColourfulText
                   text="കേരള"
@@ -547,6 +536,94 @@ export default function Hero() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Scoped Deconstruction 2027 */}
+      <div className="relative z-10 mx-auto mt-12 sm:mt-16 flex h-[110px] sm:h-[170px] w-full max-w-[1280px] items-center justify-center overflow-hidden select-none pointer-events-none" aria-hidden="true">
+        <style>{`
+          .kcc-decon-title, .kcc-decon-title__inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate3d(-50%, -50%, 0);
+            font-size: clamp(4.5rem, 14vw, 9.5rem);
+            line-height: 1;
+          }
+          .kcc-decon-title::after, .kcc-decon-title::before,
+          .kcc-decon-title__inner::after, .kcc-decon-title__inner::before {
+            content: "2027";
+            display: block;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate3d(-50%, -50%, 0);
+            font-family: 'Open Sans', system-ui, sans-serif;
+            white-space: nowrap;
+            z-index: -1;
+          }
+          .kcc-decon-title {
+            color: transparent;
+          }
+          .kcc-decon-title::after {
+            color: #00b4f4;
+            -webkit-clip-path: polygon(0 0, 0% 0, 0% 100%, 0% 100%);
+            clip-path: polygon(0 0, 0% 0, 0% 100%, 0% 100%);
+            font-weight: 300;
+            animation: kcc-decon-path-1 7s -1s ease infinite;
+          }
+          .kcc-decon-title::before {
+            color: #fe9400;
+            -webkit-clip-path: polygon(10% 0, 0 9%, 0 91%, 8% 100%, 91% 100%, 100% 90%, 90% 82%, 81% 89%, 17% 89%, 11% 81%, 10% 18%, 18% 10%, 81% 9%, 91% 20%, 90% 83%, 100% 89%, 100% 11%, 86% 0);
+            clip-path: polygon(10% 0, 0 9%, 0 91%, 8% 100%, 91% 100%, 100% 90%, 90% 82%, 81% 89%, 17% 89%, 11% 81%, 10% 18%, 18% 10%, 81% 9%, 91% 20%, 90% 83%, 100% 89%, 100% 11%, 86% 0);
+            -webkit-text-stroke: 2px rgba(10,100,250,0);
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            animation: kcc-decon-path-2 7s -1s cubic-bezier(0.680, -0.550, 0.265, 1.550) infinite;
+          }
+          .kcc-decon-title__inner {
+            color: transparent;
+          }
+          .kcc-decon-title__inner::after {
+            color: #906b92;
+            -webkit-clip-path: polygon(0 7%, 4% 0, 20% 0, 0 20%);
+            clip-path: polygon(0 7%, 4% 0, 20% 0, 0 20%);
+            font-weight: 600;
+            animation: kcc-decon-path-3 7s -1s ease infinite;
+          }
+          .kcc-decon-title__inner::before {
+            color: #4fb3a7;
+            -webkit-clip-path: polygon(0% 0%, 0% 100%, 7% 100%, 7% 5%, 95% 5%, 95% 93%, 10% 93%, 11% 100%, 100% 100%, 100% 0%);
+            clip-path: polygon(0% 0%, 0% 100%, 7% 100%, 7% 5%, 95% 5%, 95% 93%, 10% 93%, 11% 100%, 100% 100%, 100% 0%);
+            -webkit-text-stroke: 2px rgba(255,255,255,0);
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-style: italic;
+            animation: kcc-decon-path-4 7s -1s cubic-bezier(0.680, -0.550, 0.265, 1.550) infinite;
+          }
+          @keyframes kcc-decon-path-1 {
+            20% { color: #f23737; -webkit-clip-path: polygon(40% 0, 60% 0, 60% 100%, 40% 100%); clip-path: polygon(40% 0, 60% 0, 60% 100%, 40% 100%); font-weight: 800; }
+            40% { color: #e383ea; -webkit-clip-path: polygon(99% 0, 100% 0, 100% 100%, 100% 100%); clip-path: polygon(99% 0, 100% 0, 100% 100%, 100% 100%); font-weight: 300; }
+            80% { color: #69f4e2; -webkit-clip-path: polygon(40% 0, 50% 0, 50% 100%, 40% 100%); clip-path: polygon(40% 0, 50% 0, 50% 100%, 40% 100%); font-weight: 400; }
+          }
+          @keyframes kcc-decon-path-2 {
+            40%, 90% { -webkit-clip-path: polygon(31% 11%, 13% 28%, 22% 70%, 30% 81%, 73% 81%, 76% 50%, 67% 55%, 63% 73%, 37% 72%, 31% 64%, 24% 33%, 32% 24%, 57% 20%, 64% 34%, 43% 45%, 48% 56%, 79% 39%, 65% 10%); clip-path: polygon(31% 11%, 13% 28%, 22% 70%, 30% 81%, 73% 81%, 76% 50%, 67% 55%, 63% 73%, 37% 72%, 31% 64%, 24% 33%, 32% 24%, 57% 20%, 64% 34%, 43% 45%, 48% 56%, 79% 39%, 65% 10%); }
+            20%, 70% { -webkit-clip-path: polygon(45% 51%, 45% 53%, 44% 53%, 45% 52%, 45% 51%, 44% 51%, 45% 51%, 45% 52%, 43% 52%, 44% 53%, 45% 51%, 46% 53%, 45% 51%, 43% 54%, 44% 53%, 45% 54%, 43% 52%, 45% 51%); clip-path: polygon(45% 51%, 45% 53%, 44% 53%, 45% 52%, 45% 51%, 44% 51%, 45% 51%, 45% 52%, 43% 52%, 44% 53%, 45% 51%, 46% 53%, 45% 51%, 43% 54%, 44% 53%, 45% 54%, 43% 52%, 45% 51%); -webkit-text-stroke: 6px rgba(100,80,255,1); }
+            100% { -webkit-clip-path: polygon(10% 0, 0 9%, 0 91%, 8% 100%, 91% 100%, 100% 90%, 90% 82%, 81% 89%, 17% 89%, 11% 81%, 10% 18%, 18% 10%, 81% 9%, 91% 20%, 90% 83%, 100% 89%, 100% 11%, 86% 0); clip-path: polygon(10% 0, 0 9%, 0 91%, 8% 100%, 91% 100%, 100% 90%, 90% 82%, 81% 89%, 17% 89%, 11% 81%, 10% 18%, 18% 10%, 81% 9%, 91% 20%, 90% 83%, 100% 89%, 100% 11%, 86% 0); -webkit-text-stroke: 2px rgba(255,100,250,0); }
+          }
+          @keyframes kcc-decon-path-3 {
+            20%, 70% { color: #111; -webkit-clip-path: polygon(86% 100%, 100% 82%, 100% 93%, 97% 100%); clip-path: polygon(86% 100%, 100% 82%, 100% 93%, 97% 100%); font-weight: 300; }
+            40% { color: #0284c7; -webkit-clip-path: polygon(0 93%, 93% 0, 100% 8%, 8% 100%); clip-path: polygon(0 93%, 93% 0, 100% 8%, 8% 100%); font-weight: 800; }
+            100% { color: #111; -webkit-clip-path: polygon(0 7%, 4% 0, 20% 0, 0 20%); clip-path: polygon(0 7%, 4% 0, 20% 0, 0 20%); }
+          }
+          @keyframes kcc-decon-path-4 {
+            80% { -webkit-clip-path: polygon(0 0, 0 100%, 0 100%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%, 100% 100%, 100% 0); clip-path: polygon(0 0, 0 100%, 0 100%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%, 100% 100%, 100% 0); }
+            40% { -webkit-clip-path: polygon(39% 20%, 4% 98%, 11% 93%, 60% 20%, 83% 14%, 45% 65%, 25% 78%, 17% 89%, 66% 69%, 94% 6%); clip-path: polygon(39% 20%, 4% 98%, 11% 93%, 60% 20%, 83% 14%, 45% 65%, 25% 78%, 17% 89%, 66% 69%, 94% 6%); -webkit-text-stroke: 1px rgba(200,250,0,1); }
+            0%, 100% { -webkit-clip-path: polygon(0% 0%, 0% 100%, 7% 100%, 7% 5%, 95% 5%, 95% 93%, 10% 93%, 11% 100%, 100% 100%, 100% 0%); clip-path: polygon(0% 0%, 0% 100%, 7% 100%, 7% 5%, 95% 5%, 95% 93%, 10% 93%, 11% 100%, 100% 100%, 100% 0%); }
+          }
+        `}</style>
+        <div className="kcc-decon-title">
+          <div className="kcc-decon-title__inner" />
         </div>
       </div>
     </header>
